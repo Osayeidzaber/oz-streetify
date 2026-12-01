@@ -41,6 +41,6 @@ export const mask = (v) => (!v ? "" : String(v).length > 10 ? `••••${Str
 export const FIELDS = {
   bkash: { mode: false, username: true, password: true, app_key: true, app_secret: true },
   steadfast: { api_key: true, secret_key: true, webhook_token: true, base_url: false },
-  email: { api_key: true, from: false, reply_to: false },
+  email: { api_key: true, from: false, reply_to: false, domain: false },
   sms: { provider: false, api_key: true, sender_id: false, url: false },
 };

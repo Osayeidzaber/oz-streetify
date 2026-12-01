@@ -9,7 +9,8 @@ import { db, fail, json, readJson, requireStaff } from "../lib/core.mjs";
 import { FIELDS, clearSecrets, getSecrets, mask } from "../lib/secrets.mjs";
 import { testBkash } from "../lib/bkash.mjs";
 import { balance } from "../lib/steadfast.mjs";
-import { sendEmail, sendSms } from "../lib/notify.mjs";
+import { resendAddDomain, resendDomain, resendDomains, resendVerify, sendEmail, sendSms, siteBase } from "../lib/notify.mjs";
+import { fillTemplate, emailVars, renderEmail, sampleOrder } from "../../shared/email.js";
 
 async function view(provider) {
   const s = await getSecrets(provider);
@@ -32,6 +33,44 @@ export default async (req) => {
     const out = {};
     for (const p of Object.keys(FIELDS)) out[p] = { ...(await view(p)), meta: meta[p] };
     return json(out);
+  }
+
+  // ---- Resend: domains + branded test email ----
+  if (b.action?.startsWith("resend_") || b.action === "test_email") {
+    try {
+      if (b.action === "resend_domains") {
+        const list = await resendDomains();
+        return json({ ok: true, domains: list.map((d) => ({ id: d.id, name: d.name, status: d.status, region: d.region })) });
+      }
+      if (b.action === "resend_domain") {
+        const d = await resendDomain(b.id);
+        return json({ ok: true, domain: { id: d.id, name: d.name, status: d.status, records: (d.records ?? []).map((r) => ({ type: r.type, name: r.name, value: r.value, priority: r.priority, status: r.status, record: r.record })) } });
+      }
+      if (b.action === "resend_add_domain") {
+        const name = String(b.name ?? "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+        if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(name)) return json({ ok: false, message: "Enter a domain like streetifybd.com or mail.streetifybd.com." });
+        const d = await resendAddDomain(name);
+        return json({ ok: true, id: d.id });
+      }
+      if (b.action === "resend_verify") {
+        await resendVerify(b.id);
+        return json({ ok: true, message: "Verification started. DNS can take a few minutes to an hour." });
+      }
+      if (b.action === "test_email") {
+        const to = String(b.to ?? "").trim();
+        if (!/^\S+@\S+\.\S+$/.test(to)) return json({ ok: false, message: "Enter an email address to send the test to." });
+        const event = ["placed", "confirmed", "shipped", "delivered", "cancelled"].includes(b.event) ? b.event : "placed";
+        const { data: st } = await db().from("store_settings").select("general, notifications").eq("id", 1).single();
+        const order = sampleOrder();
+        const template = typeof b.text === "string" ? b.text : st.notifications?.events?.[event]?.text ?? "";
+        const body = fillTemplate(template, emailVars(order, st, siteBase()));
+        const mail = renderEmail({ event, order, settings: st, base: siteBase(), body });
+        await sendEmail(to, `[Test] ${mail.subject}`, mail.html, mail.text);
+        return json({ ok: true, message: `Test "${event}" email sent to ${to}.` });
+      }
+    } catch (e) {
+      return json({ ok: false, message: e.message });
+    }
   }
 
   const provider = b.provider;
@@ -69,7 +108,10 @@ export default async (req) => {
       if (provider === "email") {
         const to = String(b.to ?? "").trim();
         if (!/^\S+@\S+\.\S+$/.test(to)) return json({ ok: false, message: "Enter an email address to send the test to." });
-        await sendEmail(to, "Streetify test email", "<p>Your Streetify order emails are working.</p>");
+        const { data: st } = await db().from("store_settings").select("general").eq("id", 1).single();
+        const order = sampleOrder();
+        const mail = renderEmail({ event: "placed", order, settings: st, base: siteBase(), body: "This is a test. Your Streetify order emails are set up and working." });
+        await sendEmail(to, `[Test] ${mail.subject}`, mail.html, mail.text);
         return json({ ok: true, message: `Test email sent to ${to}.` });
       }
       const bal = await balance();

@@ -59,6 +59,11 @@ npm test                 # pricing rules
 
 - Every order gets a private tracking page (`/order/<number>?key=…`) that refreshes itself;
   customers can also look up any order at `/track` with the order number + phone.
+- **Branded HTML emails** (`shared/email.js`) in the storefront's look: logo, Cinzel headings,
+  progress steps, item photos, totals and a "Track your order" button. Live preview + "send test"
+  in Settings → Notifications.
+- **Resend setup in the admin**: paste the API key, see your Resend domains with their status and
+  DNS records, add/verify a domain, pick it and set the From name/address.
 - **Settings → Notifications**: turn on email (Resend) and/or SMS (BulkSMSBD, SMS.net.bd or any
   HTTP gateway), enter the keys (stored in Supabase), pick which events send a message, and edit
   the text. Events: placed, confirmed, shipped (with Steadfast tracking code), delivered, cancelled.

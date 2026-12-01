@@ -9,6 +9,7 @@ import { cn } from "../../lib/utils";
 import { BASE, useStaff } from "../AdminApp";
 import { IntegrationCard, useIntegrations } from "../Integration";
 import { AccountSecurity } from "../Auth";
+import { EmailPreview, ResendSetup } from "../EmailSetup";
 import { Badge, Button, Card, Field, Input, Modal, NumberInput, PageHeader, RowsEditor, SaveBar, Select, Spinner, Textarea, Toggle, useDirty } from "../ui";
 
 const SECTIONS = [
@@ -364,12 +365,7 @@ function NotificationProviders() {
   const { data, reload } = useIntegrations();
   return (
     <>
-      <IntegrationCard title="Email · Resend" logo={{ text: "@", bg: "#2A2D33" }} provider="email" status={data?.email} onSaved={reload} testTo="you@example.com"
-        fields={[
-          { key: "api_key", label: "Resend API key", secret: true, hint: "resend.com → API Keys. Free tier: 3,000 emails a month." },
-          { key: "from", label: "From", placeholder: "Streetify <orders@streetifybd.com>", hint: "Verify your domain in Resend first." },
-          { key: "reply_to", label: "Reply-to (optional)", placeholder: "support@streetifybd.com" },
-        ]} />
+      <ResendSetup status={data?.email} reload={reload} />
       <IntegrationCard title="SMS gateway" logo={{ text: "SMS", bg: "#0E9F6E" }} provider="sms" status={data?.sms} onSaved={reload} testTo="01XXXXXXXXX"
         fields={[
           { key: "provider", label: "Provider", options: [["bulksmsbd", "BulkSMSBD"], ["smsnetbd", "SMS.net.bd (Alpha SMS)"], ["custom", "Other gateway (HTTP)"]] },
@@ -394,6 +390,7 @@ const Notifications = () => (
           </div>
         </Card>
         <NotificationProviders />
+        <EmailPreview events={events} />
         <Card title="Messages" actions={<span className="text-xs text-[#9AA0AA]">Same text for SMS and the email body</span>}>
           <p className="text-xs text-[#9AA0AA] mb-4">Variables: {VARS.map((x) => <code key={x} className="mx-0.5 px-1.5 py-0.5 rounded bg-[#1E2126] text-[#C9CED6]">{x}</code>)} · {"{link}"} opens the customer's live tracking page.</p>
           <div className="space-y-4">

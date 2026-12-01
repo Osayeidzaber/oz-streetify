@@ -4,15 +4,9 @@
 // Never throws: a failed message must not break an order.
 import { addEvent, db, env } from "./core.mjs";
 import { getSecrets } from "./secrets.mjs";
+import { renderEmail } from "../../shared/email.js";
 
 export const EVENTS = ["placed", "confirmed", "shipped", "delivered", "cancelled"];
-const SUBJECT = {
-  placed: "We got your order #{number}",
-  confirmed: "Order #{number} is confirmed",
-  shipped: "Order #{number} is on the way",
-  delivered: "Order #{number} was delivered",
-  cancelled: "Order #{number} was cancelled",
-};
 const tk = (n) => `৳${Math.round(n ?? 0).toLocaleString("en-US")}`;
 
 export function siteBase() {
@@ -72,36 +66,39 @@ export async function sendSms(to, message) {
   throw new Error("Unknown SMS provider.");
 }
 
-function emailHtml({ heading, text, link, order, store }) {
-  const items = (order.order_items ?? []).map((i) =>
-    `<tr><td style="padding:6px 0;color:#ECEEF1">${i.qty} × ${i.title} <span style="color:#9AA0AA">— ${i.color} / ${i.size}</span></td><td style="padding:6px 0;text-align:right;color:#ECEEF1">${tk(i.line_total)}</td></tr>`).join("");
-  return `<!doctype html><html><body style="margin:0;background:#0A0B0D;font-family:Inter,Arial,sans-serif">
-  <div style="max-width:520px;margin:0 auto;padding:32px 20px">
-    <p style="margin:0 0 24px;font-weight:700;letter-spacing:.2em;color:#C9CED6;font-size:12px">${store.toUpperCase()}</p>
-    <div style="background:#131518;border:1px solid #24272D;border-radius:16px;padding:28px">
-      <h1 style="margin:0 0 12px;color:#fff;font-size:22px">${heading}</h1>
-      <p style="margin:0 0 20px;color:#C9CED6;font-size:15px;line-height:1.55">${text}</p>
-      ${order.tracking_code ? `<p style="margin:0 0 20px;color:#9AA0AA;font-size:13px">Steadfast tracking: <b style="color:#fff;font-family:monospace">${order.tracking_code}</b></p>` : ""}
-      ${items ? `<table style="width:100%;border-collapse:collapse;font-size:14px;border-top:1px solid #24272D;margin-bottom:12px">${items}
-        <tr><td style="padding:10px 0 0;color:#9AA0AA;border-top:1px solid #24272D">Total</td><td style="padding:10px 0 0;text-align:right;color:#fff;font-weight:700;border-top:1px solid #24272D">${tk(order.total)}</td></tr></table>` : ""}
-      <a href="${link}" style="display:inline-block;margin-top:12px;background:#F2F4F7;color:#0A0B0D;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px;font-size:14px">Track your order</a>
-    </div>
-  </div></body></html>`;
-}
 
-export async function sendEmail(to, subject, html) {
+export async function sendEmail(to, subject, html, text) {
   const s = await getSecrets("email");
-  if (!s.api_key || !s.from) throw new Error("Email is not set up.");
+  if (!s.api_key) throw new Error("Add your Resend API key first.");
+  if (!s.from) throw new Error("Pick a sending domain and save the sender first.");
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${s.api_key}` },
-    body: JSON.stringify({ from: s.from, to: [to], subject, html, reply_to: s.reply_to || undefined }),
+    body: JSON.stringify({ from: s.from, to: [to], subject, html, text, reply_to: s.reply_to || undefined }),
   });
   if (!r.ok) {
     const d = await r.json().catch(() => ({}));
     throw new Error(d.message || `Resend error (${r.status})`);
   }
 }
+
+// ---------------- Resend domains ----------------
+async function resend(path, method = "GET", body) {
+  const s = await getSecrets("email");
+  if (!s.api_key) throw new Error("Add your Resend API key first.");
+  const r = await fetch(`https://api.resend.com${path}`, {
+    method,
+    headers: { authorization: `Bearer ${s.api_key}`, "content-type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.message || `Resend error (${r.status})`);
+  return d;
+}
+export const resendDomains = async () => (await resend("/domains")).data ?? [];
+export const resendDomain = (id) => resend(`/domains/${encodeURIComponent(id)}`);
+export const resendAddDomain = (name) => resend("/domains", "POST", { name });
+export const resendVerify = (id) => resend(`/domains/${encodeURIComponent(id)}/verify`, "POST");
 
 // ---------------- main entry ----------------
 /** Send the customer update for `event`. Each event/channel goes out at most once per order. */
@@ -120,8 +117,8 @@ export async function notify(orderId, event) {
     const jobs = [];
     if (cfg.sms_enabled && ev.sms && order.phone) jobs.push(["sms", order.phone, () => sendSms(order.phone, text)]);
     if (cfg.email_enabled && ev.email && order.email) {
-      jobs.push(["email", order.email, () => sendEmail(order.email, fill(SUBJECT[event], vars),
-        emailHtml({ heading: fill(SUBJECT[event], vars), text, link: vars.link, order, store: vars.store }))]);
+      const mail = renderEmail({ event, order, settings: st, base: siteBase(), body: text });
+      jobs.push(["email", order.email, () => sendEmail(order.email, mail.subject, mail.html, mail.text)]);
     }
     for (const [channel, recipient, send] of jobs) {
       // claim the slot first so retries / double clicks never send twice
