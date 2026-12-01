@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stat card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="box-sizing: border-box; min-height: 132px; padding: 18px 20px; border-radius: 16px; background: linear-gradient(180deg,#16181C,#121418); border: 1px solid #24272D; font-family: Inter, system-ui, sans-serif; color: #ECEEF1; display: flex; flex-direction: column; justify-content: space-between; gap: 12px">
+  <p style="margin: 0; font-size: 13px; color: #9AA0AA; font-weight: 500">{{ label }}</p>
+  <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; color: #FFFFFF">{{ value }}</p>
+  <div style="display: flex; align-items: center; gap: 8px">
+    <span style="{{ deltaStyle }}">{{ arrow }} {{ delta }}</span>
+    <span style="font-size: 12px; color: #6E747E">vs previous</span>
+    <svg width="72" height="22" viewBox="0 0 72 22" fill="none" aria-hidden="true" style="margin-left: auto">
+      <path d="M1 17 L11 14 L21 16 L31 9 L41 12 L51 6 L61 8 L71 2" stroke="{{ spark }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"label":{"editor":null,"default":"Revenue"},"value":{"editor":null,"default":"৳3,24,560"},"delta":{"editor":null,"default":"+18.2%"},"trend":{"editor":"enum","options":["up","down","flat"],"default":"up"},"$preview":{"width":300,"height":132}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const trend = this.props.trend ?? 'up';
+    const tone = trend === 'up' ? ['#4ADE80', '#13261C', '↑'] : trend === 'down' ? ['#FF8A8A', '#2A1416', '↓'] : ['#C9CED6', '#1E2126', '•'];
+    return {
+      label: this.props.label ?? 'Revenue',
+      value: this.props.value ?? '৳3,24,560',
+      delta: this.props.delta ?? '+18.2%',
+      arrow: tone[2],
+      spark: tone[0],
+      deltaStyle: `font-size: 12px; font-weight: 600; color: ${tone[0]}; background: ${tone[1]}; padding: 3px 8px; border-radius: 999px`,
+    };
+  }
+}
+</script>
+</body>
+</html>

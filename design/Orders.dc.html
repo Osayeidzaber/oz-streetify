@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orders</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0B0D}
+a{color:#C9CED6;text-decoration:none}a:hover{color:#FFFFFF}
+button{font-family:inherit;cursor:pointer}
+input[type=checkbox]{width:16px;height:16px;accent-color:#F2F4F7;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #0A0B0D; color: #ECEEF1; font-family: Inter, system-ui, sans-serif; display: flex; flex-wrap: wrap">
+  <dc-import name="components/Sidebar" active="orders" hint-size="248px,900px"></dc-import>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 28px 36px 64px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+      <div>
+        <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">Orders</h1>
+        <p style="margin: 4px 0 0; font-size: 13px; color: #9AA0AA">198 orders in the last 14 days</p>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <button type="button" style="height: 40px; padding: 0 14px; border-radius: 10px; background: #16181C; border: 1px solid #2A2D33; color: #ECEEF1; font-size: 14px; display: inline-flex; align-items: center; gap: 8px">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>
+          Export CSV
+        </button>
+      </div>
+    </header>
+
+    <div style="display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid #1E2126">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="6">
+        <button type="button" onClick="{{ t.pick }}" style="{{ t.style }}">
+          {{ t.label }}
+          <span style="{{ t.countStyle }}">{{ t.count }}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 10px">
+      <label style="flex: 1 1 320px; display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 14px; border-radius: 10px; background: #131518; border: 1px solid #24272D; color: #9AA0AA">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" aria-label="Search orders" placeholder="Search by order #, name, phone or tracking code" style="flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: #ECEEF1; font: inherit; font-size: 14px">
+      </label>
+      <button type="button" style="height: 42px; padding: 0 14px; border-radius: 10px; background: #131518; border: 1px solid #24272D; color: #C9CED6; font-size: 14px">Payment: Any</button>
+      <button type="button" style="height: 42px; padding: 0 14px; border-radius: 10px; background: #131518; border: 1px solid #24272D; color: #C9CED6; font-size: 14px">Area: Any</button>
+    </div>
+
+    <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #F2F4F7; color: #0A0B0D">
+        <span style="font-weight: 700; font-size: 14px; padding: 0 6px">{{ selCount }} selected</span>
+        <span style="font-size: 13px; color: #3C4048">COD to collect {{ selCod }}</span>
+        <span style="flex: 1"></span>
+        <a href="OrderDetail.dc.html" style="height: 38px; padding: 0 16px; border-radius: 10px; background: #0A0B0D; color: #FFFFFF; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+          Send to Steadfast &amp; print labels
+        </a>
+        <button type="button" style="height: 38px; padding: 0 14px; border-radius: 10px; background: transparent; border: 1px solid #C3C8D0; color: #0A0B0D; font-size: 14px; font-weight: 500">Confirm only</button>
+        <button type="button" onClick="{{ clear }}" style="height: 38px; padding: 0 10px; border-radius: 10px; background: transparent; border: 0; color: #3C4048; font-size: 14px">Clear</button>
+      </div>
+    </sc-if>
+
+    <section style="background: #131518; border: 1px solid #24272D; border-radius: 16px; overflow: hidden">
+      <div style="overflow-x: auto">
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 860px">
+          <thead>
+            <tr style="text-align: left; color: #9AA0AA; font-size: 12px; background: #101215">
+              <th style="padding: 12px 18px; width: 20px"><input type="checkbox" aria-label="Select all" checked="{{ allOn }}" onChange="{{ toggleAll }}"></th>
+              <th style="padding: 12px 8px; font-weight: 500">Order</th>
+              <th style="padding: 12px 12px; font-weight: 500">Customer</th>
+              <th style="padding: 12px 12px; font-weight: 500">Items</th>
+              <th style="padding: 12px 12px; font-weight: 500">Payment</th>
+              <th style="padding: 12px 12px; font-weight: 500">Fulfillment</th>
+              <th style="padding: 12px 18px; font-weight: 500; text-align: right">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{ rows }}" as="o" hint-placeholder-count="8">
+              <tr style="{{ o.rowStyle }}">
+                <td style="padding: 14px 18px; border-top: 1px solid #1C1F24"><input type="checkbox" aria-label="Select order" checked="{{ o.on }}" onChange="{{ o.toggle }}"></td>
+                <td style="padding: 14px 8px; border-top: 1px solid #1C1F24"><a href="OrderDetail.dc.html" style="color: #FFFFFF; font-weight: 600">#{{ o.no }}</a><span style="display: block; font-size: 12px; color: #9AA0AA">{{ o.time }}</span></td>
+                <td style="padding: 14px 12px; border-top: 1px solid #1C1F24">{{ o.name }}<span style="display: block; font-size: 12px; color: #9AA0AA">{{ o.phone }} · {{ o.area }}</span></td>
+                <td style="padding: 14px 12px; border-top: 1px solid #1C1F24; color: #C9CED6">{{ o.items }}</td>
+                <td style="padding: 14px 12px; border-top: 1px solid #1C1F24"><dc-import name="components/Badge" tone="{{ o.payTone }}" text="{{ o.pay }}" hint-size="120px,24px"></dc-import></td>
+                <td style="padding: 14px 12px; border-top: 1px solid #1C1F24"><dc-import name="components/Badge" tone="{{ o.fulTone }}" text="{{ o.ful }}" hint-size="120px,24px"></dc-import></td>
+                <td style="padding: 14px 18px; border-top: 1px solid #1C1F24; text-align: right; font-family: 'Space Grotesk', sans-serif; font-weight: 600">{{ o.total }}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; border-top: 1px solid #1C1F24; font-size: 13px; color: #9AA0AA">
+        <span>Showing 1–8 of 198</span>
+        <div style="display: flex; gap: 6px">
+          <button type="button" style="height: 32px; padding: 0 12px; border-radius: 8px; background: #16181C; border: 1px solid #24272D; color: #6E747E; font-size: 13px">Previous</button>
+          <button type="button" style="height: 32px; padding: 0 12px; border-radius: 8px; background: #16181C; border: 1px solid #2A2D33; color: #ECEEF1; font-size: 13px">Next</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'ship', sel: [1042, 1037, 1035] }; }
+  renderVals() {
+    const { tab, sel } = this.state;
+    const all = [
+      { no: 1042, time: '4 min ago', name: 'Rahim Uddin', phone: '01811…111', area: 'Inside Dhaka', items: '2 × Chrome Logo Tee', pay: 'Verify payment', payTone: 'warn', ful: 'Unfulfilled', fulTone: 'neutral', total: '৳2,660', cod: 2312, tabs: ['all', 'action', 'verify', 'ship'] },
+      { no: 1041, time: '22 min ago', name: 'Nusrat Jahan', phone: '01712…448', area: 'Outside Dhaka', items: 'Ghost Wide-Leg Pants', pay: 'Paid · bKash', payTone: 'good', ful: 'Booked', fulTone: 'info', total: '৳1,440', cod: 0, tabs: ['all', 'transit'] },
+      { no: 1040, time: '1 h ago', name: 'Tanvir Hasan', phone: '01955…302', area: 'Inside Dhaka', items: '3 items', pay: 'COD', payTone: 'neutral', ful: 'In transit', fulTone: 'info', total: '৳3,180', cod: 3180, tabs: ['all', 'transit'] },
+      { no: 1039, time: '3 h ago', name: 'Sadia Islam', phone: '01611…870', area: 'Outside Dhaka', items: 'Retro Jersey 98', pay: 'Partially paid', payTone: 'info', ful: 'Delivered', fulTone: 'good', total: '৳1,290', cod: 0, tabs: ['all', 'done'] },
+      { no: 1037, time: '5 h ago', name: 'Mehedi Rahman', phone: '01788…129', area: 'Inside Dhaka', items: 'Hoodie · Washed Black', pay: 'Partially paid', payTone: 'info', ful: 'Unfulfilled', fulTone: 'neutral', total: '৳2,180', cod: 1526, tabs: ['all', 'ship'] },
+      { no: 1036, time: '6 h ago', name: 'Farhana Akter', phone: '01522…650', area: 'Outside Dhaka', items: 'Meme Tee · Cat Tax', pay: 'Paid · bKash', payTone: 'good', ful: 'Unfulfilled', fulTone: 'neutral', total: '৳1,040', cod: 0, tabs: ['all', 'action', 'ship'] },
+      { no: 1035, time: 'Yesterday', name: 'Imran Kabir', phone: '01399…004', area: 'Outside Dhaka', items: '2 items', pay: 'COD', payTone: 'neutral', ful: 'Unfulfilled', fulTone: 'neutral', total: '৳2,730', cod: 2730, tabs: ['all', 'ship'] },
+      { no: 1034, time: 'Yesterday', name: 'Arif Chowdhury', phone: '01877…551', area: 'Inside Dhaka', items: 'Baggy Jeans · Indigo', pay: 'Failed', payTone: 'bad', ful: 'Cancelled', fulTone: 'neutral', total: '৳990', cod: 0, tabs: ['all', 'cancelled'] },
+    ];
+    const defs = [['all', 'All'], ['action', 'Needs action'], ['verify', 'Verify payment'], ['ship', 'To pack & ship'], ['transit', 'In transit'], ['done', 'Completed'], ['cancelled', 'Cancelled']];
+    const tabs = defs.map(([id, label]) => ({
+      label,
+      count: all.filter((o) => o.tabs.includes(id)).length,
+      pick: () => this.setState({ tab: id, sel: [] }),
+      style: 'display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px; background: transparent; border: 0; white-space: nowrap; font-size: 14px; margin-bottom: -1px; ' +
+        (tab === id ? 'color: #FFFFFF; font-weight: 600; border-bottom: 2px solid #F2F4F7' : 'color: #9AA0AA; font-weight: 500; border-bottom: 2px solid transparent'),
+      countStyle: 'font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; ' + (tab === id ? 'background: #F2F4F7; color: #0A0B0D' : 'background: #1E2126; color: #9AA0AA'),
+    }));
+    const visible = all.filter((o) => o.tabs.includes(tab));
+    const rows = visible.map((o) => {
+      const on = sel.includes(o.no);
+      return {
+        ...o, on,
+        toggle: () => this.setState({ sel: on ? sel.filter((n) => n !== o.no) : [...sel, o.no] }),
+        rowStyle: on ? 'background: #1A1D22' : '',
+      };
+    });
+    const chosen = visible.filter((o) => sel.includes(o.no));
+    const allOn = visible.length > 0 && chosen.length === visible.length;
+    return {
+      tabs, rows, allOn,
+      hasSel: chosen.length > 0,
+      selCount: chosen.length,
+      selCod: '৳' + chosen.reduce((n, o) => n + o.cod, 0).toLocaleString('en-US'),
+      toggleAll: () => this.setState({ sel: allOn ? [] : visible.map((o) => o.no) }),
+      clear: () => this.setState({ sel: [] }),
+    };
+  }
+}
+</script>
+</body>
+</html>

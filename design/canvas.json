@@ -1,0 +1,23 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-01T16:00:00Z" },
+  "title": "Streetify Admin Redesign",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 1080, "title": "Dashboard", "expand": "fill", "is_interactive": true },
+    "Orders.dc.html": { "x": 1520, "y": 0, "w": 1440, "h": 1080, "title": "Orders", "expand": "fill", "is_interactive": true },
+    "OrderDetail.dc.html": { "x": 3040, "y": 0, "w": 1440, "h": 1180, "title": "Order · pick & pack", "expand": "fill", "is_interactive": true },
+    "ProductEdit.dc.html": { "x": 0, "y": 1420, "w": 1440, "h": 1320, "title": "Product editor", "expand": "fill", "is_interactive": true },
+    "Settings.dc.html": { "x": 1520, "y": 1420, "w": 1440, "h": 1180, "title": "Settings · Payments", "expand": "fill", "is_interactive": true },
+    "components/Sidebar.dc.html": { "x": 3040, "y": 1420, "w": 248, "h": 900, "title": "Component · Sidebar" },
+    "components/StatCard.dc.html": { "x": 3368, "y": 1420, "w": 300, "h": 132, "title": "Component · Stat card" },
+    "components/Badge.dc.html": { "x": 3368, "y": 1632, "w": 160, "h": 40, "title": "Component · Badge" }
+  },
+  "order": ["Main.dc.html", "Orders.dc.html", "OrderDetail.dc.html", "ProductEdit.dc.html", "Settings.dc.html", "components/Sidebar.dc.html", "components/StatCard.dc.html", "components/Badge.dc.html"],
+  "notes": {
+    "screens": { "x": 0, "y": -300, "text": "Streetify Admin · Graphite Chrome", "kind": "title1", "maxW": 4480 },
+    "comps": { "x": 3040, "y": 1180, "text": "Components", "kind": "title1", "maxW": 1400 }
+  },
+  "designSystems": []
+}

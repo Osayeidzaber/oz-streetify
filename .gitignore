@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+.netlify
+_mirror
+.env.local
+.claude
+scripts/*.local.*

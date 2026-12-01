@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Status badge</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<span style="{{ style }}"><span style="{{ dot }}" aria-hidden="true"></span>{{ text }}</span>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tone":{"editor":"enum","options":["good","warn","bad","info","neutral"],"default":"good"},"text":{"editor":null,"default":"Paid"},"$preview":{"width":160,"height":40}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tones = {
+      good: ['#4ADE80', '#102318', '#1D3A27'],
+      warn: ['#F5B83D', '#231C0B', '#3A2E12'],
+      bad: ['#FF8A8A', '#241214', '#3D1D20'],
+      info: ['#8FB2FF', '#111A2C', '#1F2C47'],
+      neutral: ['#C9CED6', '#1A1C20', '#2A2D33'],
+    };
+    const [fg, bg, bd] = tones[this.props.tone ?? 'good'] ?? tones.neutral;
+    return {
+      text: this.props.text ?? 'Paid',
+      style: `display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; background: ${bg}; border: 1px solid ${bd}; color: ${fg}; font: 600 12px/1 Inter, system-ui, sans-serif; white-space: nowrap`,
+      dot: `width: 6px; height: 6px; border-radius: 50%; background: ${fg}`,
+    };
+  }
+}
+</script>
+</body>
+</html>

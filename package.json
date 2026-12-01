@@ -1,0 +1,33 @@
+{
+  "name": "streetify",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "rm -rf dist && netlify dev",
+    "build": "vite build",
+    "test": "node --test shared/pricing.test.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "clsx": "^2.1.1",
+    "framer-motion": "^11.11.17",
+    "lenis": "^1.1.18",
+    "lucide-react": "^0.460.0",
+    "qrcode": "^1.5.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0",
+    "sonner": "^1.7.0",
+    "tailwind-merge": "^2.5.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.17",
+    "@vitejs/plugin-react": "^4.3.3",
+    "concurrently": "^9.1.0",
+    "netlify-cli": "^17.38.1",
+    "pg": "^8.13.1",
+    "tailwindcss": "^4.1.17",
+    "vite": "^5.4.11"
+  }
+}

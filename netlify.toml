@@ -1,0 +1,20 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[dev]
+  command = "vite"
+  targetPort = 5173
+  port = 8888
+
+# SPA fallback lives in public/_redirects (copied into dist on build) so it
+# doesn't hijack Vite's dev files during `netlify dev`.
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

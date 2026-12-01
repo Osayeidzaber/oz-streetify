@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edit product</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0B0D}
+a{color:#C9CED6;text-decoration:none}a:hover{color:#FFFFFF}
+button{font-family:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #0A0B0D; color: #ECEEF1; font-family: Inter, system-ui, sans-serif; display: flex; flex-wrap: wrap">
+  <dc-import name="components/Sidebar" active="products" hint-size="248px,900px"></dc-import>
+
+  <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; box-sizing: border-box">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 36px; background: #15171B; border-bottom: 1px solid #24272D">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5B83D" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+      <span style="flex: 1; font-size: 14px">Unsaved changes</span>
+      <button type="button" style="height: 36px; padding: 0 14px; border-radius: 9px; background: transparent; border: 1px solid #2A2D33; color: #ECEEF1; font-size: 13px">Discard</button>
+      <button type="button" style="height: 36px; padding: 0 16px; border-radius: 9px; background: #F2F4F7; border: 0; color: #0A0B0D; font-size: 13px; font-weight: 700">Save</button>
+    </div>
+
+    <div style="padding: 24px 36px 64px; display: flex; flex-direction: column; gap: 20px">
+      <a href="Main.dc.html" style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #9AA0AA">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        Products
+      </a>
+      <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">Chrome Logo Tee</h1>
+          <dc-import name="components/Badge" tone="good" text="Active" hint-size="80px,24px"></dc-import>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <button type="button" style="height: 40px; padding: 0 14px; border-radius: 10px; background: #16181C; border: 1px solid #2A2D33; color: #ECEEF1; font-size: 14px">Duplicate</button>
+          <button type="button" style="height: 40px; padding: 0 14px; border-radius: 10px; background: #16181C; border: 1px solid #2A2D33; color: #ECEEF1; font-size: 14px">View in store</button>
+        </div>
+      </header>
+
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: 20px; align-items: start">
+        <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+          <section style="background: #131518; border: 1px solid #24272D; border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 16px">
+            <label style="display: flex; flex-direction: column; gap: 6px">
+              <span style="font-size: 13px; color: #9AA0AA; font-weight: 500">Title</span>
+              <input type="text" value="Chrome Logo Tee" style="height: 42px; padding: 0 12px; border-radius: 10px; background: #0F1013; border: 1px solid #2A2D33; color: #ECEEF1; font-size: 14px; outline: none">
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 6px">
+              <span style="font-size: 13px; color: #9AA0AA; font-weight: 500">Description</span>
+              <textarea style="min-height: 110px; padding: 10px 12px; border-radius: 10px; background: #0F1013; border: 1px solid #2A2D33; color: #ECEEF1; font-size: 14px; line-height: 1.5; resize: vertical; outline: none">Heavyweight 250 GSM oversized tee with a chrome DTF print across the chest. Pre-treated, no shrink.</textarea>
+            </label>
+          </section>
+
+          <section style="background: #131518; border: 1px solid #24272D; border-radius: 16px; padding: 20px 22px">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px">
+              <div>
+                <h2 style="margin: 0; font-size: 15px; font-weight: 600">Colors &amp; media</h2>
+                <p style="margin: 4px 0 0; font-size: 13px; color: #9AA0AA">Each color has its own photos and price</p>
+              </div>
+              <button type="button" style="height: 34px; padding: 0 12px; border-radius: 9px; background: #1E2126; border: 1px solid #2A2D33; color: #ECEEF1; font-size: 13px">+ Add color</button>
+            </div>
+            <div style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap">
+              <sc-for list="{{ colors }}" as="c" hint-placeholder-count="3">
+                <button type="button" onClick="{{ c.pick }}" style="{{ c.style }}">
+                  <span style="{{ c.swatch }}" aria-hidden="true"></span>{{ c.name }}
+                </button>
+              </sc-for>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px">
+              <div style="grid-column: span 2; grid-row: span 2; aspect-ratio: 4 / 5; border-radius: 12px; background: {{ hero }}; border: 1px solid #2A2D33; position: relative">
+                <span style="position: absolute; top: 10px; left: 10px; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #F2F4F7; color: #0A0B0D">Main</span>
+              </div>
+              <div style="aspect-ratio: 4 / 5; border-radius: 12px; background: {{ hero }}; opacity: 0.8; border: 1px solid #2A2D33"></div>
+              <div style="aspect-ratio: 4 / 5; border-radius: 12px; background: {{ hero }}; opacity: 0.65; border: 1px solid #2A2D33"></div>
+              <div style="aspect-ratio: 4 / 5; border-radius: 12px; background: {{ hero }}; opacity: 0.5; border: 1px solid #2A2D33"></div>
+              <button type="button" style="grid-column: span 3; border-radius: 12px; background: transparent; border: 1.5px dashed #34383F; color: #9AA0AA; font-size: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+                Drop photos or click to upload
+              </button>
+            </div>
+          </section>
+
+          <section style="background: #131518; border: 1px solid #24272D; border-radius: 16px; overflow: hidden">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 22px">
+              <div>
+                <h2 style="margin: 0; font-size: 15px; font-weight: 600">Inventory</h2>
+                <p style="margin: 4px 0 0; font-size: 13px; color: #9AA0AA">{{ activeName }} · stock goes down on order, back up on cancel</p>
+              </div>
+              <div style="display: flex; gap: 6px; align-items: center">
+                <input type="number" aria-label="Set all stock" placeholder="Qty" style="width: 72px; height: 34px; padding: 0 10px; border-radius: 9px; background: #0F1013; border: 1px solid #2A2D33; color: #ECEEF1; font-size: 13px">
+                <button type="button" style="height: 34px; padding: 0 12px; border-radius: 9px; background: #1E2126; border: 1px solid #2A2D33; color: #ECEEF1; font-size: 13px">Set all</button>
+              </div>
+            </div>
+            <div style="overflow-x: auto">
+              <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px">
+                <thead>
+                  <tr style="text-align: left; color: #9AA0AA; font-size: 12px; background: #101215">
+                    <th style="padding: 10px 22px; font-weight: 500">Size</th>
+                    <th style="padding: 10px 12px; font-weight: 500">Price</th>
+                    <th style="padding: 10px 12px; font-weight: 500">Stock</th>
+                    <th style="padding: 10px 22px; font-weight: 500">SKU</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <sc-for list="{{ sizes }}" as="s" hint-placeholder-count="4">
+                    <tr>
+                      <td style="padding: 10px 22px; border-top: 1px solid #1C1F24; font-weight: 600; font-family: 'Space Grotesk', sans-serif">{{ s.size }}</td>
+                      <td style="padding: 10px 12px; border-top: 1px solid #1C1F24"><input type="text" value="{{ s.price }}" aria-label="Price" style="width: 100px; height: 34px; padding: 0 10px; border-radius: 8px; background: #0F1013; border: 1px solid #2A2D33; color: #ECEEF1; font-size: 13px"></td>
+                      <td style="padding: 10px 12px; border-top: 1px solid #1C1F24">
+                        <div style="display: flex; align-items: center; gap: 8px">
+                          <input type="text" value="{{ s.stock }}" aria-label="Stock" style="{{ s.stockStyle }}">
+                          <sc-if value="{{ s.warn }}" hint-placeholder-val="{{ false }}"><span style="{{ s.warnStyle }}">{{ s.warnText }}</span></sc-if>
+                        </div>
+                      </td>
+                      <td style="padding: 10px 22px; border-top: 1px solid #1C1F24; color: #9AA0AA; font-family: ui-monospace, monospace; font-size: 12px">{{ s.sku }}</td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <aside style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+          <section style="background: #131518; border: 1px solid #24272D; border-radius: 16px; padding: 18px 20px">
+            <h2 style="margin: 0 0 12px; font-size: 15px; font-weight: 600">Status</h2>
+            <div style="display: flex; background: #0F1013; border: 1px solid #24272D; border-radius: 10px; padding: 3px">
+              <sc-for list="{{ statuses }}" as="st" hint-placeholder-count="3">
+                <button type="button" onClick="{{ st.pick }}" style="{{ st.style }}">{{ st.label }}</button>
+              </sc-for>
+            </div>
+            <p style="margin: 10px 0 0; font-size: 12px; color: #9AA0AA">Only Active products show in your store.</p>
+          </section>
+
+          <section style="background: #131518; border: 1px solid #24272D; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px">
+            <h2 style="margin: 0; font-size: 15px; font-weight: 600">Pricing</h2>
+            <label style="display: flex; flex-direction: column; gap: 6px">
+              <span style="font-size: 13px; color: #9AA0AA">Price</span>
+              <input type="text" value="৳1,290" style="height: 42px; padding: 0 12px; border-radius: 10px; background: #0F1013; border: 1px solid #2A2D33; color: #ECEEF1; font-size: 14px">
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 6px">
+              <span style="font-size: 13px; color: #9AA0AA">Compare-at price</span>
+              <input type="text" value="৳1,590" style="height: 42px; padding: 0 12px; border-radius: 10px; background: #0F1013; border: 1px solid #2A2D33; color: #ECEEF1; font-size: 14px">
+            </label>
+            <div style="display: flex; justify-content: space-between; font-size: 13px; padding: 10px 12px; border-radius: 10px; background: #102318; color: #4ADE80"><span>Customer saves</span><b>19%</b></div>
+          </section>
+
+          <section style="background: #131518; border: 1px solid #24272D; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+            <h2 style="margin: 0; font-size: 15px; font-weight: 600">Organization</h2>
+            <span style="font-size: 13px; color: #9AA0AA">Collections</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px">
+              <span style="font-size: 13px; padding: 6px 10px; border-radius: 999px; background: #F2F4F7; color: #0A0B0D; font-weight: 600">Drop Shoulder ×</span>
+              <span style="font-size: 13px; padding: 6px 10px; border-radius: 999px; background: #1E2126; color: #C9CED6">+ Meme Tees</span>
+              <span style="font-size: 13px; padding: 6px 10px; border-radius: 999px; background: #1E2126; color: #C9CED6">+ Sets</span>
+            </div>
+            <label style="display: flex; flex-direction: column; gap: 6px">
+              <span style="font-size: 13px; color: #9AA0AA">Badge</span>
+              <select style="height: 42px; padding: 0 10px; border-radius: 10px; background: #0F1013; border: 1px solid #2A2D33; color: #ECEEF1; font-size: 14px"><option>New</option><option>Limited</option><option>Pre-order</option></select>
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 6px">
+              <span style="font-size: 13px; color: #9AA0AA">Weight · Print</span>
+              <input type="text" value="250 GSM · DTF" style="height: 42px; padding: 0 12px; border-radius: 10px; background: #0F1013; border: 1px solid #2A2D33; color: #ECEEF1; font-size: 14px">
+            </label>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1320}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { color: 'blk', status: 'active' }; }
+  renderVals() {
+    const { color, status } = this.state;
+    const defs = [
+      { id: 'blk', name: 'Vintage Black', hex: '#141518', hero: 'linear-gradient(160deg,#2E3238,#0E0F12)' },
+      { id: 'bon', name: 'Bone', hex: '#E7E0D2', hero: 'linear-gradient(160deg,#EDE6D8,#B9B1A1)' },
+      { id: 'gry', name: 'Ash Grey', hex: '#8D9198', hero: 'linear-gradient(160deg,#9CA0A7,#55595F)' },
+    ];
+    const active = defs.find((d) => d.id === color);
+    const colors = defs.map((d) => ({
+      name: d.name,
+      pick: () => this.setState({ color: d.id }),
+      swatch: `width: 14px; height: 14px; border-radius: 50%; background: ${d.hex}; border: 1px solid #3A3E45`,
+      style: 'display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 999px; font-size: 13px; ' +
+        (d.id === color ? 'background: #F2F4F7; color: #0A0B0D; font-weight: 600; border: 1px solid #F2F4F7' : 'background: #16181C; color: #C9CED6; border: 1px solid #2A2D33'),
+    }));
+    const stock = { blk: [12, 4, 0, 7], bon: [8, 9, 2, 0], gry: [5, 0, 6, 3] }[color];
+    const sizes = ['M', 'L', 'XL', 'XXL'].map((size, i) => {
+      const n = stock[i];
+      return {
+        size, price: '৳1,290', stock: String(n), sku: `CLT-${color.toUpperCase()}-${size}`,
+        warn: n <= 3, warnText: n === 0 ? 'Sold out' : 'Low',
+        warnStyle: `font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; ${n === 0 ? 'background: #241214; color: #FF8A8A' : 'background: #231C0B; color: #F5B83D'}`,
+        stockStyle: `width: 72px; height: 34px; padding: 0 10px; border-radius: 8px; background: #0F1013; color: #ECEEF1; font-size: 13px; border: 1px solid ${n === 0 ? '#5A2328' : '#2A2D33'}`,
+      };
+    });
+    const statuses = [['active', 'Active'], ['draft', 'Draft'], ['archived', 'Archived']].map(([id, label]) => ({
+      label, pick: () => this.setState({ status: id }),
+      style: 'flex: 1; height: 34px; border: 0; border-radius: 8px; font-size: 13px; ' + (status === id ? 'background: #2A2D33; color: #FFFFFF; font-weight: 600' : 'background: transparent; color: #9AA0AA'),
+    }));
+    return { colors, hero: active.hero, activeName: active.name, sizes, statuses };
+  }
+}
+</script>
+</body>
+</html>

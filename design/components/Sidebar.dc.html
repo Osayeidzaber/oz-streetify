@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin sidebar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<aside style="width: 248px; flex: 0 0 248px; min-height: 900px; box-sizing: border-box; background: #0F1013; border-right: 1px solid #1E2126; padding: 18px 14px; display: flex; flex-direction: column; gap: 6px; font-family: Inter, system-ui, sans-serif; color: #ECEEF1">
+  <div style="display: flex; align-items: center; gap: 10px; padding: 6px 10px 18px">
+    <div style="width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(160deg,#F5F7FA,#8E949C); display: grid; place-items: center; color: #0A0B0D; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px">S</div>
+    <div>
+      <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px">Streetify</p>
+      <p style="margin: 0; font-size: 11px; color: #9AA0AA">Store admin</p>
+    </div>
+  </div>
+
+  <label style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; margin: 0 2px 10px; border-radius: 9px; background: #16181C; border: 1px solid #24272D; color: #9AA0AA; font-size: 13px">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input type="search" aria-label="Search orders, products, customers" placeholder="Search…" style="flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: #ECEEF1; font: inherit">
+    <span style="font-size: 11px; border: 1px solid #2E3238; border-radius: 5px; padding: 1px 5px">⌘K</span>
+  </label>
+
+  <nav style="display: flex; flex-direction: column; gap: 2px">
+    <sc-for list="{{ items }}" as="it" hint-placeholder-count="7">
+      <a href="{{ it.href }}" style="{{ it.style }}">
+        <span style="display: inline-flex; width: 18px; justify-content: center" aria-hidden="true">
+          <sc-if value="{{ it.isHome }}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></sc-if>
+          <sc-if value="{{ it.isOrders }}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1.5 12h-11z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></sc-if>
+          <sc-if value="{{ it.isProducts }}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l-5 3 2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0z"/></svg></sc-if>
+          <sc-if value="{{ it.isCollections }}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></sc-if>
+          <sc-if value="{{ it.isCustomers }}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg></sc-if>
+          <sc-if value="{{ it.isDiscounts }}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></sc-if>
+          <sc-if value="{{ it.isAnalytics }}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></sc-if>
+        </span>
+        <span style="flex: 1">{{ it.label }}</span>
+        <sc-if value="{{ it.count }}" hint-placeholder-val="{{ false }}">
+          <span style="min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; background: #F2F4F7; color: #0A0B0D; font-size: 11px; font-weight: 700; display: inline-grid; place-items: center">{{ it.count }}</span>
+        </sc-if>
+      </a>
+    </sc-for>
+  </nav>
+
+  <div style="margin-top: 14px; padding: 0 10px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #6E747E">Sales channel</div>
+  <a href="#" style="display: flex; align-items: center; gap: 12px; height: 38px; padding: 0 10px; border-radius: 9px; color: #C9CED6; font-size: 14px; text-decoration: none">
+    <span style="width: 8px; height: 8px; border-radius: 50%; background: #4ADE80; box-shadow: 0 0 0 3px #13261C; margin: 0 5px" aria-hidden="true"></span>
+    Online store
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="margin-left: auto"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>
+  </a>
+
+  <div style="flex: 1"></div>
+
+  <a href="{{ settingsHref }}" style="{{ settingsStyle }}">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin: 0 0.5px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    Settings
+  </a>
+
+  <div style="display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 12px 10px; border-radius: 12px; background: #16181C; border: 1px solid #24272D">
+    <div style="width: 32px; height: 32px; border-radius: 50%; background: #2A2D33; display: grid; place-items: center; font-size: 13px; font-weight: 600">OW</div>
+    <div style="flex: 1; min-width: 0">
+      <p style="margin: 0; font-size: 13px; font-weight: 500">Owner</p>
+      <p style="margin: 0; font-size: 11px; color: #9AA0AA; display: flex; align-items: center; gap: 4px">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg>
+        2FA on
+      </p>
+    </div>
+    <button type="button" aria-label="Log out" style="width: 32px; height: 32px; border-radius: 8px; background: transparent; border: 0; color: #9AA0AA; display: grid; place-items: center; cursor: pointer">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 17l5-5-5-5M15 12H3"/></svg>
+    </button>
+  </div>
+</aside>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["home","orders","products","collections","customers","discounts","analytics","settings"],"default":"home"},"$preview":{"width":248,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = this.props.active ?? 'home';
+    const base = 'display: flex; align-items: center; gap: 12px; height: 38px; padding: 0 10px; border-radius: 9px; font-size: 14px; text-decoration: none; ';
+    const on = base + 'background: #1E2126; color: #FFFFFF; font-weight: 600; box-shadow: inset 0 0 0 1px #2A2E35';
+    const off = base + 'color: #B4BAC3; font-weight: 500';
+    const defs = [
+      ['home', 'Home', '/Main.dc.html', 0],
+      ['orders', 'Orders', '/Orders.dc.html', 21],
+      ['products', 'Products', '/ProductEdit.dc.html', 0],
+      ['collections', 'Collections', '#', 0],
+      ['customers', 'Customers', '#', 0],
+      ['discounts', 'Discounts', '#', 0],
+      ['analytics', 'Analytics', '#', 0],
+    ];
+    const items = defs.map(([id, label, href, count]) => ({
+      label, href, count: count || false,
+      style: active === id ? on : off,
+      isHome: id === 'home', isOrders: id === 'orders', isProducts: id === 'products', isCollections: id === 'collections',
+      isCustomers: id === 'customers', isDiscounts: id === 'discounts', isAnalytics: id === 'analytics',
+    }));
+    return { items, settingsHref: '/Settings.dc.html', settingsStyle: active === 'settings' ? on : off };
+  }
+}
+</script>
+</body>
+</html>
