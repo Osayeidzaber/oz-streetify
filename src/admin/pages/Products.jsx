@@ -7,6 +7,7 @@ import { supabase } from "../../lib/supabase";
 import { loadCatalog } from "../../lib/products";
 import { cn } from "../../lib/utils";
 import { BASE } from "../AdminApp";
+import { saveProduct } from "../productSave";
 import {
   Badge, Button, Card, Empty, Field, ImageDrop, Input, Modal, NumberInput, PageHeader, RowsEditor, SaveBar, Select,
   Segmented, Spinner, Textarea, slugify, tk, useDirty,
@@ -235,34 +236,10 @@ export function ProductEdit() {
     if (p.colors.some((c) => !c.name.trim())) return toast.error("Every color needs a name.");
     setSaving(true);
     try {
-      const { id: _id, created_at, updated_at, ...row } = p;
-      row.handle = handle;
+      const row = { ...p, handle };
       row.details = Object.fromEntries(Object.entries(p.details).map(([k, v]) => [k, typeof v === "string" ? v.trim() : v]));
-      let pid = p.id;
-      if (isNew) {
-        const { data, error } = await supabase.from("products").insert(row).select("id").single();
-        if (error) throw error;
-        pid = data.id;
-      } else {
-        const { error } = await supabase.from("products").update(row).eq("id", pid);
-        if (error) throw error;
-      }
-
-      // variants: upsert the current grid, delete combos that no longer exist
-      const rows = grid.map((v) => ({ product_id: pid, color_id: v.color_id, size: v.size, sku: v.sku || null, price: v.price ?? null, stock: v.stock ?? null }));
-      if (rows.length) {
-        const { error } = await supabase.from("product_variants").upsert(rows, { onConflict: "product_id,color_id,size" });
-        if (error) throw error;
-      }
-      const keep = new Set(rows.map((r) => `${r.color_id}|${r.size}`));
-      const stale = savedVariants.filter((v) => !keep.has(`${v.color_id}|${v.size}`)).map((v) => v.id);
-      if (stale.length) await supabase.from("product_variants").delete().in("id", stale);
-
-      // collections
-      const add = cols.filter((c) => !savedCols.includes(c));
-      const rem = savedCols.filter((c) => !cols.includes(c));
-      if (add.length) await supabase.from("product_collections").insert(add.map((c) => ({ product_id: pid, collection_id: c, position: 9999 })));
-      if (rem.length) await supabase.from("product_collections").delete().eq("product_id", pid).in("collection_id", rem);
+      if (isNew) delete row.id;
+      const pid = await saveProduct({ product: row, variants: grid, collectionIds: cols, prev: isNew ? undefined : { variants: savedVariants, collectionIds: savedCols } });
 
       toast.success(isNew ? "Product created." : "Product saved.");
       loadCatalog(true).catch(() => {});
