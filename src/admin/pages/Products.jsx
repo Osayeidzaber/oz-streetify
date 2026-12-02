@@ -9,6 +9,7 @@ import { loadCatalog } from "../../lib/products";
 import { cn } from "../../lib/utils";
 import { BASE } from "../AdminApp";
 import { saveProduct } from "../productSave";
+import BulkEdit from "./BulkEdit";
 import {
   Badge, Button, Card, Empty, Field, ImageDrop, Input, Modal, NumberInput, PageHeader, RowsEditor, SaveBar, Select,
   Segmented, Spinner, Textarea, slugify, tk, useDirty,
@@ -27,10 +28,11 @@ export function Products() {
   const [col, setCol] = useState("all");
   const [sel, setSel] = useState(new Set());
   const [importing, setImporting] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   const load = useCallback(async () => {
     const [{ data: p, error }, { data: c }] = await Promise.all([
-      supabase.from("products").select("*, product_variants(stock), product_collections(collection_id)").order("sort_order").order("created_at", { ascending: false }),
+      supabase.from("products").select("*, product_variants(id, price, stock), product_collections(collection_id)").order("sort_order").order("created_at", { ascending: false }),
       supabase.from("collections").select("id, title").order("sort_order"),
     ]);
     if (error) toast.error(error.message);
@@ -78,6 +80,7 @@ export function Products() {
         <Button onClick={() => navigate(`${BASE}/products/new`)}><Plus className="w-4 h-4" /> Full form</Button>
         <Button variant="primary" onClick={() => navigate(`${BASE}/products/quick`)}><Camera className="w-4 h-4" /> Quick add</Button>
       </>} />
+      <BulkEdit open={editing} onOpenChange={setEditing} products={(rows ?? []).filter((p) => sel.has(p.id))} collections={collections} onDone={() => { setSel(new Set()); load(); }} />
       <motion.button type="button" onClick={() => navigate(`${BASE}/products/quick`)} aria-label="Quick add a product"
         initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 320, damping: 22, delay: 0.2 }} whileTap={{ scale: 0.9 }}
         className="md:hidden fixed right-4 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-40 w-16 h-16 rounded-full grid place-items-center text-[#0a0b0c] shadow-[inset_0_1px_#fff9,0_14px_34px_-10px_#000]"
@@ -96,6 +99,7 @@ export function Products() {
         {sel.size > 0 && (
           <div className="flex flex-wrap items-center gap-2 px-4 py-2 bg-white/[0.04] border-b border-[#24272D] text-sm">
             <span className="text-[#ECEEF1] mr-2">{sel.size} selected</span>
+            <Button size="sm" variant="primary" onClick={() => setEditing(true)}>Edit…</Button>
             <Button size="sm" onClick={() => bulk({ status: "active" })}>Set active</Button>
             <Button size="sm" onClick={() => bulk({ status: "draft" })}>Set draft</Button>
             <Button size="sm" onClick={() => bulk({ status: "archived" })}>Archive</Button>
