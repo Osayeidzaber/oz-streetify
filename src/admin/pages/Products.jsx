@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "@/lib/router";
-import { ArrowLeft, Copy, Download, GripVertical, Package, Plus, Search, Star, Trash2, Upload } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowLeft, Camera, Copy, Download, GripVertical, Package, Plus, Search, Star, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "../../lib/supabase";
 import { loadCatalog } from "../../lib/products";
@@ -74,8 +75,15 @@ export function Products() {
       <PageHeader title="Products" actions={<>
         <Button onClick={exportCsv}><Download className="w-4 h-4" /> Export</Button>
         <Button onClick={() => setImporting(true)}><Upload className="w-4 h-4" /> Import stock</Button>
-        <Button variant="primary" onClick={() => navigate(`${BASE}/products/new`)}><Plus className="w-4 h-4" /> Add product</Button>
+        <Button onClick={() => navigate(`${BASE}/products/new`)}><Plus className="w-4 h-4" /> Full form</Button>
+        <Button variant="primary" onClick={() => navigate(`${BASE}/products/quick`)}><Camera className="w-4 h-4" /> Quick add</Button>
       </>} />
+      <motion.button type="button" onClick={() => navigate(`${BASE}/products/quick`)} aria-label="Quick add a product"
+        initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 320, damping: 22, delay: 0.2 }} whileTap={{ scale: 0.9 }}
+        className="md:hidden fixed right-4 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-40 w-16 h-16 rounded-full grid place-items-center text-[#0a0b0c] shadow-[inset_0_1px_#fff9,0_14px_34px_-10px_#000]"
+        style={{ background: "linear-gradient(#f4f5f7,#aeb3b8)" }}>
+        <Plus className="w-7 h-7" strokeWidth={2.2} />
+      </motion.button>
       <Card pad={false}>
         <div className="flex flex-wrap gap-2 p-3 border-b border-[#24272D]">
           <div className="relative flex-1 min-w-[200px]">

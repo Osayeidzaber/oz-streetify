@@ -122,8 +122,8 @@ export default function Dashboard() {
         </div>
         <div className="flex flex-wrap gap-2">
           {staff.isAdmin && <Segmented value={range} onChange={setRange} options={[["1", "Today"], ["14", "14 days"], ["30", "30 days"]]} />}
-          <Link to={`${BASE}/products/new`} className="inline-flex items-center gap-2 h-10 px-4 rounded-[10px] bg-[#F2F4F7] text-[#0A0B0D] text-sm font-semibold hover:bg-white">
-            <Plus className="w-4 h-4" strokeWidth={2.4} /> Add product
+          <Link to={`${BASE}/products/quick`} className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-[linear-gradient(#f4f5f7,#aeb3b8)] text-[#0A0B0D] text-sm font-semibold uppercase tracking-[.12em] hover:brightness-110">
+            <Plus className="w-4 h-4" strokeWidth={2.4} /> Quick add
           </Link>
         </div>
       </header>

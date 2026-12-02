@@ -10,6 +10,7 @@ import { Button, Spinner } from "./ui";
 import Dashboard from "./pages/Dashboard";
 import { OrderDetail, Orders } from "./pages/Orders";
 import { ProductEdit, Products } from "./pages/Products";
+import QuickAdd from "./pages/QuickAdd";
 import Collections from "./pages/Collections";
 import { CustomerDetail, Customers } from "./pages/Customers";
 import Discounts from "./pages/Discounts";
@@ -207,6 +208,7 @@ function AdminGate() {
           <Route path="orders/:number" element={<OrderDetail />} />
           <Route path="labels" element={<Labels />} />
           <Route path="products" element={<Products />} />
+          <Route path="products/quick" element={<QuickAdd />} />
           <Route path="products/:id" element={<ProductEdit />} />
           <Route path="collections" element={<Collections />} />
           <Route path="customers" element={<Customers />} />
