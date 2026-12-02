@@ -23,9 +23,9 @@ function Line({ l, setQty, remove }) {
       <div className="min-w-0">
         <div className="flex items-start justify-between gap-3">
           <h4 className="font-display text-[15px] leading-snug">{l.name}</h4>
-          <button onClick={() => remove(l.variantId)} className="text-fog hover:text-bone text-[10px] uppercase tracking-[.2em] shrink-0 min-h-8">Remove</button>
+          <button onClick={() => remove(l.variantId)} className="text-fog hover:text-bone text-xs uppercase tracking-[.16em] shrink-0 min-h-8">Remove</button>
         </div>
-        <p className="eyebrow mt-1.5 !text-[9px] inline-flex items-center gap-1.5">
+        <p className="eyebrow mt-1.5 !text-xs inline-flex items-center gap-1.5">
           <span className="inline-block w-2.5 h-2.5 rounded-full border border-white/30" style={{ backgroundColor: l.hex }} />
           {l.colorName} · {l.size}
         </p>
@@ -54,12 +54,12 @@ export default function CartDrawer() {
         <Drawer.Overlay className="fixed inset-0 z-[70] bg-[#030304]/75" />
         <Drawer.Content aria-describedby={undefined}
           className={phone
-            ? "fixed inset-x-0 bottom-0 z-[80] max-h-[88vh] bg-ink border-t line flex flex-col rounded-t-[20px] outline-none"
+            ? "fixed inset-x-0 bottom-0 z-[80] max-h-[calc(88vh/var(--z,1))] bg-ink border-t line flex flex-col rounded-t-[20px] outline-none"
             : "fixed right-0 top-0 bottom-0 z-[80] w-[460px] bg-ink border-l line flex flex-col outline-none"}>
           {phone && <div aria-hidden className="mx-auto mt-3 h-1 w-10 rounded-full bg-white/25" />}
           <div className="flex items-center justify-between px-6 py-5 border-b line">
             <div>
-              <p className="eyebrow !text-[9px]">Your bag</p>
+              <p className="eyebrow !text-xs">Your bag</p>
               <Drawer.Title className="gothic chrome text-[44px] mt-1">{count} {count === 1 ? "piece" : "pieces"}</Drawer.Title>
             </div>
             <button onClick={close} className="w-11 h-11 grid place-items-center rounded-full border line hover:border-white/40" aria-label="Close bag"><X className="w-4 h-4" /></button>

@@ -1,4 +1,6 @@
 "use client";
+import { Lens } from "../fx/product";
+import { ChromeShader } from "../fx/shaders";
 import { useCallback, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import useEmblaCarousel from "embla-carousel-react";
@@ -43,9 +45,11 @@ export default function Gallery({ images, idx, setIdx, name, colorName }) {
     <div className="relative">
       <Ornament name="oval" className="absolute left-1/2 -translate-x-1/2 -top-[6%] h-[112%] w-auto opacity-20" />
       <Ornament name="sword" className="hidden lg:block absolute -left-[14%] top-[2%] h-[96%] w-auto opacity-25" />
+      <ChromeShader className="!-inset-16 hidden md:block" opacity={0.28} />
       <div className="relative">
         <SwipeGallery images={images} idx={idx} setIdx={setIdx} name={name} />
-        <div className="hidden md:block relative aspect-[4/5] overflow-hidden border border-white/20 bg-ink-2" style={{ viewTransitionName: "product-photo" }}>
+        <div className="hidden md:block"><Lens src={images[idx]}>
+        <div className="relative aspect-[4/5] overflow-hidden border border-white/20 bg-ink-2" style={{ viewTransitionName: "product-photo" }}>
           {/* initial={false}: the first photo shows at once so the card→page transition lands on it */}
           <AnimatePresence mode="wait" initial={false}>
             {images[idx] && (
@@ -55,6 +59,7 @@ export default function Gallery({ images, idx, setIdx, name, colorName }) {
             )}
           </AnimatePresence>
         </div>
+        </Lens></div>
         {images.length > 1 && (
           <div className="hidden md:flex justify-center gap-2.5 mt-4 relative">
             {images.map((src, i) => (

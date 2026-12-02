@@ -1,27 +1,215 @@
 {
-  "scope": "storefront (html.store)",
-  "colors": {
-    "ink": "#0b0b0a",
-    "ink-2": "#171715",
-    "bone": "#ecebe6",
-    "fog": "#acaba5",
-    "wall": "#8e8e8a",
-    "paper": "#d9d8d2",
-    "blood": "#d3262b",
-    "maroon": "#5b1a1e"
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T01:00:00Z",
+  "title": "Design System: Streetify",
+  "extensions": {
+    "colorMeta": {
+      "void": {
+        "role": "neutral",
+        "displayName": "Void"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Vault Black"
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Case Charcoal"
+      },
+      "bone": {
+        "role": "neutral",
+        "displayName": "Bone"
+      },
+      "fog": {
+        "role": "neutral",
+        "displayName": "Fog"
+      },
+      "chrome": {
+        "role": "primary",
+        "displayName": "Polished Chrome",
+        "tonalRamp": [
+          "#2a2d30",
+          "#474b50",
+          "#646a70",
+          "#7d838a",
+          "#9fa5ab",
+          "#bfc4c9",
+          "#d9dde1",
+          "#f2f4f6"
+        ]
+      },
+      "chrome-shadow": {
+        "role": "primary",
+        "displayName": "Chrome Shadow"
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline"
+      }
+    },
+    "typographyMeta": {
+      "gothic": {
+        "displayName": "Gothic",
+        "purpose": "Wordmark and at most one poster word per page."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "Section headings in Cinzel."
+      },
+      "accent": {
+        "displayName": "Accent",
+        "purpose": "One chrome italic closing word in a heading."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Product names."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Descriptions and policy copy."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Nav, buttons, badges, product meta; 12px floor."
+      }
+    },
+    "shadows": [
+      {
+        "name": "button-set",
+        "value": "inset 0 1px #fff9, 0 10px 30px -14px #000",
+        "purpose": "Primary chrome pill."
+      },
+      {
+        "name": "card-lift",
+        "value": "0 30px 60px -30px #000c, 0 0 0 1px #a9afb459",
+        "purpose": "Product card hover."
+      }
+    ],
+    "gradients": [
+      {
+        "name": "chrome-grad",
+        "value": "linear-gradient(180deg,#fff 0%,#e3e6e9 28%,#7d838a 50%,#f2f4f6 63%,#9fa5ab 82%,#fff 100%)",
+        "purpose": "Chrome text; one use per viewport."
+      },
+      {
+        "name": "silver",
+        "value": "linear-gradient(#f4f5f7,#aeb3b8)",
+        "purpose": "Primary button and badge fill."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Rise, card bar, accordion."
+      },
+      {
+        "name": "rise",
+        "value": "0.9s ease-out-expo, 18px",
+        "purpose": "Section entrance."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "container",
+        "value": "1440px"
+      }
+    ]
   },
-  "colorStrategy": "committed",
-  "fonts": {
-    "display": { "family": "Archivo", "style": "italic", "weight": 900, "stretch": "68%", "transform": "uppercase" },
-    "body": { "family": "Archivo", "weight": "400-600" },
-    "bangla": { "family": "Hind Siliguri", "weight": 700 },
-    "gothic": { "family": "Grenze Gotisch", "weight": "600-800" }
-  },
-  "radius": 0,
-  "shadow": { "button": "3px 3px 0 #000", "plate": "0 20px 40px -24px rgba(0,0,0,.8)" },
-  "motion": {
-    "ease": "cubic-bezier(.16,1,.3,1)",
-    "signature": "photocopier scan 0.9s",
-    "viewTransition": "product-photo 0.42s"
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Chrome pill; one per viewport.",
+      "html": "<button class=\"ds-btn-chrome\">Shop the drop</button>",
+      "css": ".ds-btn-chrome{background:linear-gradient(#f4f5f7,#aeb3b8);color:#0a0b0c;border:0;border-radius:999px;height:48px;padding:0 32px;font:600 12px 'Space Grotesk',system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;box-shadow:inset 0 1px #fff9,0 10px 30px -14px #000;transition:filter .2s,transform .12s;cursor:pointer}.ds-btn-chrome:hover{filter:brightness(1.08)}.ds-btn-chrome:active{transform:scale(.98)}.ds-btn-chrome:focus-visible{outline:1.5px solid #ecedef;outline-offset:3px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary action.",
+      "html": "<button class=\"ds-btn-ghost\">View all</button>",
+      "css": ".ds-btn-ghost{background:transparent;color:#ecedef;border:1px solid #d9dde1;border-radius:999px;height:48px;padding:0 32px;font:600 12px 'Space Grotesk',system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;transition:background .2s}.ds-btn-ghost:hover{background:#ffffff10}.ds-btn-ghost:focus-visible{outline:1.5px solid #ecedef;outline-offset:3px}"
+    },
+    {
+      "name": "Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Product status on photo.",
+      "html": "<span class=\"ds-badge\">Limited</span>",
+      "css": ".ds-badge{display:inline-block;background:linear-gradient(#f4f5f7,#aeb3b8);color:#0a0b0c;border-radius:999px;padding:4px 12px;font:600 12px 'Space Grotesk',sans-serif;letter-spacing:.2em;text-transform:uppercase}"
+    },
+    {
+      "name": "Section Heading",
+      "kind": "custom",
+      "description": "Cinzel heading with chrome italic accent.",
+      "html": "<h2 class=\"ds-h\">In stock. <span class=\"ds-acc\">Now.</span></h2>",
+      "css": ".ds-h{font:700 48px/1.05 Cinzel,Georgia,serif;color:#ecedef;margin:0;letter-spacing:.01em}.ds-acc{font:italic 600 1.12em 'Cormorant Garamond',serif;background:linear-gradient(180deg,#fff 0%,#e3e6e9 28%,#7d838a 50%,#f2f4f6 63%,#9fa5ab 82%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}"
+    },
+    {
+      "name": "Product Card",
+      "kind": "card",
+      "refersTo": "product-card",
+      "description": "Square photo plate with meta.",
+      "html": "<a class=\"ds-card\"><div class=\"ds-plate\"></div><p class=\"ds-meta\">Tees · Black</p><h3 class=\"ds-name\">Heavyweight Tee</h3><p class=\"ds-price\">৳1,290 <span>240 GSM</span></p></a>",
+      "css": ".ds-card{display:block;width:220px;color:#ecedef;text-decoration:none}.ds-plate{aspect-ratio:4/5;background:#121316;border:1px solid rgba(220,225,230,.14);transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s}.ds-card:hover .ds-plate{transform:translateY(-4px);box-shadow:0 30px 60px -30px #000c,0 0 0 1px #a9afb459}.ds-meta{font:500 12px 'Space Grotesk',sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#9aa0a6;margin:16px 0 0}.ds-name{font:700 17px/1.35 Cinzel,serif;margin:8px 0 0}.ds-price{display:flex;justify-content:space-between;font:400 14px 'Space Grotesk',sans-serif;margin:8px 0 0;font-variant-numeric:tabular-nums}.ds-price span{color:#9aa0a6;font-size:12px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Chrome Reliquary",
+    "overview": "The store is a black vault where garments are kept like relics: silver chrome type catches the light, gothic blackletter names the house, and the owner's hand-drawn ornaments sit at the edges like stickers on a case. Density is low and the ground stays dark. Chrome is the only accent, so its value depends on its scarcity. The product photograph is the relic; chrome and ornament frame it.",
+    "keyCharacteristics": [
+      "Near-black ground with one soft grey glow at the top left.",
+      "Silver chrome gradient on display words and the primary button; no hue anywhere.",
+      "Gothic blackletter for the wordmark and big moments, Cinzel for headings, Cormorant italic for one accent word.",
+      "Owner-drawn ornaments, white on transparent, used as punctuation.",
+      "Round silver pills for actions; square frames for products."
+    ],
+    "rules": [
+      {
+        "name": "The No-Hue Rule",
+        "body": "The storefront carries no coloured accent. State is shown with bone, chrome or a border, never with a hue.",
+        "section": "colors"
+      },
+      {
+        "name": "The Rare Chrome Rule",
+        "body": "Chrome gradient text appears at most once per viewport.",
+        "section": "colors"
+      },
+      {
+        "name": "The 12px Floor Rule",
+        "body": "No text the shopper needs to read is smaller than 12px.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Blackletter Rule",
+        "body": "Blackletter is for the brand's name and poster moments; menus, buttons and scanned text use Space Grotesk.",
+        "section": "typography"
+      },
+      {
+        "name": "The Quiet Glow Rule",
+        "body": "Glows stay faint (white at 5–8% or less) so the chrome stays the brightest thing on screen.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the owner-approved homepage layout (hero, section order) as shipped; fix within it.",
+      "Do keep chrome scarce: one chrome moment per viewport.",
+      "Do keep every readable label at 12px or larger.",
+      "Do use round chrome pills for actions and square hairline frames for products.",
+      "Do respect prefers-reduced-motion."
+    ],
+    "donts": [
+      "Don't introduce a hue accent; state is shown with bone, chrome or a border.",
+      "Don't set menus, buttons or prices in blackletter.",
+      "Don't put chrome gradient on body copy, stats or labels.",
+      "Don't use the legacy wall/paper/blood tokens to mean concrete, paper or red."
+    ]
   }
 }

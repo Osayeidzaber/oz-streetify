@@ -1,4 +1,6 @@
 "use client";
+import { RaysShader } from "../components/fx/shaders";
+import { CopyButton, SuccessCheck } from "../components/fx/ui";
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "@/lib/router";
 import { ArrowRight, Check, Package, Search, X } from "lucide-react";
@@ -37,7 +39,8 @@ function OrderView({ o, payment }) {
   const cancelled = o.status === "cancelled";
   const i = stepIndex(o);
   return (
-    <div className="mx-auto max-w-[820px] px-6 md:px-10">
+    <div className="relative isolate mx-auto max-w-[820px] px-6 md:px-10">
+      <RaysShader className="-z-10 !-inset-x-[30vw] !bottom-auto h-[520px] [mask-image:linear-gradient(#000,transparent)]" opacity={0.35} />
       {payment === "success" && <div className="mb-8 border border-emerald-400/40 bg-emerald-400/10 p-4 text-sm text-bone">Payment received. Thank you!</div>}
       {(payment === "failed" || payment === "cancelled") && (
         <div className="mb-8 border border-red-400/40 bg-red-400/10 p-4 text-sm text-bone">
@@ -45,9 +48,9 @@ function OrderView({ o, payment }) {
         </div>
       )}
       <div className="text-center">
-        <div className={cn("w-16 h-16 rounded-full grid place-items-center mx-auto mb-8", cancelled ? "border border-red-400/50" : "chrome-fill")}>
-          {cancelled ? <X className="w-7 h-7" /> : <Check className="w-7 h-7" strokeWidth={2.5} />}
-        </div>
+        {cancelled ? (
+          <div className="w-16 h-16 rounded-full grid place-items-center mx-auto mb-8 border border-red-400/50"><X className="w-7 h-7" /></div>
+        ) : <><SuccessCheck size={72} className="mx-auto mb-8" /></>}
         <p className="eyebrow">Order #{o.number}</p>
         <h1 className="gothic chrome text-[18vw] md:text-[110px] leading-none mt-2">
           {cancelled ? "Order cancelled" : "Order placed"}
@@ -61,7 +64,7 @@ function OrderView({ o, payment }) {
           {STEPS.map(([k, label], n) => (
             <div key={k} className="text-center">
               <div className={cn("h-1 mb-3", n <= i ? "chrome-fill" : "bg-white/10")} />
-              <p className={cn("eyebrow text-[10px]", n <= i ? "text-bone" : "text-fog/50")}>{label}</p>
+              <p className={cn("eyebrow text-xs", n <= i ? "text-bone" : "text-fog/50")}>{label}</p>
             </div>
           ))}
         </div>
@@ -76,7 +79,7 @@ function OrderView({ o, payment }) {
       )}
       {o.tracking_code && (
         <p className="mt-6 text-center text-sm text-fog">
-          Steadfast tracking code: <span className="font-mono text-bone select-all">{o.tracking_code}</span>
+          Steadfast tracking code: <span className="font-mono text-bone select-all">{o.tracking_code}</span> <CopyButton text={o.tracking_code} />
         </p>
       )}
 

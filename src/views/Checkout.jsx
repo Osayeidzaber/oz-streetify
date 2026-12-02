@@ -1,4 +1,7 @@
 "use client";
+import { NerveShader } from "../components/fx/shaders";
+import { Stepper } from "../components/fx/ui";
+import { AnimatedNumber } from "../components/fx/text";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "@/lib/router";
 import { AlertTriangle, ArrowLeft, Copy, Tag, X } from "lucide-react";
@@ -51,7 +54,7 @@ function Choice({ active, onClick, title, sub }) {
     <button type="button" onClick={onClick}
       className={cn("border py-4 px-4 text-left transition flex flex-col gap-1", active ? "chrome-fill border-transparent" : "border-white/15 text-fog hover:border-white/40")}>
       <span className="text-sm font-medium uppercase tracking-widest">{title}</span>
-      {sub && <span className={cn("text-[10px] tracking-[0.16em] uppercase", active ? "opacity-80" : "text-fog/70")}>{sub}</span>}
+      {sub && <span className={cn("text-xs tracking-[0.12em] uppercase", active ? "opacity-80" : "text-fog/70")}>{sub}</span>}
     </button>
   );
 }
@@ -171,11 +174,13 @@ export default function Checkout() {
     <div className="pt-32 md:pt-40 pb-24">
       <div className="mx-auto max-w-[1200px] px-6 md:px-10">
         <button onClick={() => navigate(-1)} className="text-sm text-fog hover:text-bone inline-flex items-center gap-2 min-h-11 mb-4"><ArrowLeft className="w-4 h-4" aria-hidden /> Back</button>
-        <div className="relative text-center">
+        <div className="relative isolate text-center">
+          <NerveShader className="-z-10 [mask-image:radial-gradient(ellipse_at_center,#000_10%,transparent_70%)]" opacity={0.2} />
           <Ornament name="cross-tall" className="hidden md:block absolute left-[6%] -top-2 h-[130px] w-auto opacity-35" />
           <Ornament name="cross-tall" className="hidden md:block absolute right-[6%] -top-2 h-[130px] w-auto opacity-35" />
           <h1 className="gothic chrome text-[20vw] md:text-[120px] leading-none">Checkout</h1>
           <Ornament name="divider" className="mx-auto h-10 md:h-14 w-auto mt-1" />
+          <Stepper steps={["Details", "Delivery", "Pay"]} current={!zoneId ? 0 : !method ? 1 : 2} className="relative mx-auto mt-8 max-w-[520px]" />
         </div>
 
         <form onSubmit={submit} className="mt-14 grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-8 lg:gap-12">
@@ -206,10 +211,10 @@ export default function Checkout() {
                         <span className="text-sm font-medium uppercase tracking-widest text-bone">{z.name}</span>
                         <span className="font-mono text-sm chrome-text">৳{z.rate}</span>
                       </div>
-                      {z.eta && <p className="mt-1 eyebrow text-[10px] text-fog">Arrives in {z.eta}</p>}
+                      {z.eta && <p className="mt-1 eyebrow text-xs text-fog">Arrives in {z.eta}</p>}
                       {z.description && <p className="mt-2 text-xs text-fog/80 leading-relaxed">{z.description}</p>}
                       {z.districts && <p className="mt-1 text-[11px] text-fog/60">Covers: {z.districts}</p>}
-                      {z.cod === false && <p className="mt-2 text-[10px] uppercase tracking-widest text-[oklch(0.72_0.14_40)]">No cash on delivery</p>}
+                      {z.cod === false && <p className="mt-2 text-xs uppercase tracking-widest text-[oklch(0.72_0.14_40)]">No cash on delivery</p>}
                     </button>
                   ))}
                 </div>
@@ -225,7 +230,7 @@ export default function Checkout() {
 
               {t && (
                 <div className="border border-chrome/40 bg-chrome/[0.08] p-4">
-                  <p className="eyebrow text-chrome text-[10px]">{needsPayment ? "Pay now" : "Nothing to pay now"}</p>
+                  <p className="eyebrow text-chrome text-xs">{needsPayment ? "Pay now" : "Nothing to pay now"}</p>
                   <p className="mt-2 font-display text-3xl chrome-text tabular-nums">{tk(upfront)}</p>
                   {t.dueOnDelivery > 0 && <p className="mt-2 text-[11px] text-fog/80">Remaining {tk(t.dueOnDelivery)} is paid to the courier on delivery.</p>}
                 </div>
@@ -247,7 +252,7 @@ export default function Checkout() {
                               <input type="radio" name="acct" checked={account === a.label} onChange={() => setAccount(a.label)} className="accent-white" />
                               <span>
                                 <span className="eyebrow text-bone block">{a.label}</span>
-                                {a.note && <span className="text-[10px] text-fog/70">{a.note}</span>}
+                                {a.note && <span className="text-xs text-fog/70">{a.note}</span>}
                               </span>
                             </span>
                             <span className="flex items-center gap-3">
@@ -350,11 +355,11 @@ export default function Checkout() {
                 <p className="text-sm text-[oklch(0.72_0.14_40)]">{quoteErr}</p>
               ) : t ? (
                 <div className="space-y-2 text-sm">
-                  <Row label="Subtotal" value={tk(t.subtotal)} />
+                  <Row label="Subtotal" value={<>৳<AnimatedNumber value={t.subtotal} /></>} />
                   {t.discountTotal > 0 && <Row label={`Discount · ${quote.discount?.code ?? ""}`} value={`-${tk(t.discountTotal)}`} accent />}
                   <Row label={zoneId ? `Delivery · ${zones.find((z) => z.id === zoneId)?.name ?? ""}` : "Delivery (choose area)"} value={zoneId ? (t.shippingTotal === 0 ? "Free" : tk(t.shippingTotal)) : "—"} muted />
                   <div className="hairline my-3" />
-                  <Row label="Total" value={tk(t.total)} bold />
+                  <Row label="Total" value={<>৳<AnimatedNumber value={t.total} /></>} bold />
                   <Row label="Pay now" value={tk(t.upfront)} accent />
                   {t.dueOnDelivery > 0 && <Row label="On delivery" value={tk(t.dueOnDelivery)} muted />}
                 </div>

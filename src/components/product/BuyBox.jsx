@@ -1,4 +1,7 @@
 "use client";
+import SpecularButton from "../reactbits/SpecularButton";
+import { AnimatedNumber } from "../fx/text";
+import { ShareButton } from "../fx/ui";
 import { Minus, Plus, ShoppingBag } from "lucide-react";
 import { formatTaka, sizeAvailable, sizesOf } from "../../lib/products";
 import { cn } from "../../lib/utils";
@@ -11,15 +14,15 @@ export default function BuyBox({ p, v, variants, setColorId, size, setSize, qty,
   return (
     <div>
       <p className="font-display chrome text-4xl md:text-[44px] tabular-nums leading-none">
-        {price ? formatTaka(price) : <span className="text-base text-fog">Price coming soon</span>}
+        {price ? <>৳<AnimatedNumber value={price} /></> : <span className="text-base text-fog">Price coming soon</span>}
         {p.compareAt > (price ?? 0) && <span className="ml-3 text-base text-fog line-through [-webkit-text-fill-color:currentColor]">{formatTaka(p.compareAt)}</span>}
       </p>
-      <p className="eyebrow !text-[9px] mt-2">Cash on delivery · bKash</p>
+      <div className="mt-2 flex items-center justify-between gap-3"><p className="eyebrow !text-xs">Cash on delivery · bKash</p><ShareButton title={p.name} className="-mr-3" /></div>
       {p.badge === "pre-order" && <p className="mt-3 text-sm text-bone">Pre-order: ships when the drop arrives.</p>}
 
       {v && variants.length > 1 && (
         <div className="mt-7">
-          <p className="eyebrow !text-bone !text-[10px] mb-3">Colour — {v.name}</p>
+          <p className="eyebrow !text-bone !text-xs mb-3">Colour — {v.name}</p>
           <div className="flex flex-wrap gap-3">
             {variants.map((x) => (
               <button key={x.id} onClick={() => setColorId(x.id)} aria-label={x.name} aria-pressed={v.id === x.id} title={x.name}
@@ -31,7 +34,7 @@ export default function BuyBox({ p, v, variants, setColorId, size, setSize, qty,
       )}
 
       <div className="mt-6">
-        <p id="size-label" className="eyebrow !text-bone !text-[10px] mb-3">Size{size ? ` — ${size}` : ""}</p>
+        <p id="size-label" className="eyebrow !text-bone !text-xs mb-3">Size{size ? ` — ${size}` : ""}</p>
         <div className="grid grid-cols-4 gap-2" role="group" aria-labelledby="size-label">
           {sizesOf(p).map((s) => {
             const ok = v ? sizeAvailable(p, v, s) : true;
@@ -45,7 +48,7 @@ export default function BuyBox({ p, v, variants, setColorId, size, setSize, qty,
             );
           })}
         </div>
-        {sizeLeft !== null && sizeLeft <= 5 && <p className="eyebrow !text-[9px] mt-3" aria-live="polite">Only {sizeLeft} left in {size}</p>}
+        {sizeLeft !== null && sizeLeft <= 5 && <p className="eyebrow !text-xs mt-3" aria-live="polite">Only {sizeLeft} left in {size}</p>}
       </div>
 
       <div className="mt-6 flex gap-2.5">
@@ -54,7 +57,7 @@ export default function BuyBox({ p, v, variants, setColorId, size, setSize, qty,
           <span className="w-6 text-center tabular-nums" aria-live="polite">{qty}</span>
           <button className="w-11 h-12 grid place-items-center disabled:opacity-30" disabled={qty >= cap} onClick={() => setQty((n) => Math.min(cap, n + 1))} aria-label="Increase quantity"><Plus className="w-4 h-4" /></button>
         </div>
-        <button onClick={onAdd} className="hidden md:inline-flex btn-ghost flex-1 min-h-12 gap-2"><ShoppingBag className="w-4 h-4" aria-hidden /> Add to bag</button>
+        <span className="hidden md:flex flex-1"><SpecularButton onClick={onAdd} size="sm" radius={999} lineColor="#ffffff" baseColor="#3a3e43" textColor="#ecedef" tintOpacity={0.02} idleIntensity={0.25} className="w-full min-h-12 !text-[11px] uppercase tracking-[.18em]"><ShoppingBag className="w-4 h-4" aria-hidden /> Add to bag</SpecularButton></span>
       </div>
       <button onClick={onBuy} className="hidden md:inline-flex btn-chrome w-full min-h-[52px] mt-2.5">Buy now</button>
     </div>

@@ -7,6 +7,7 @@ import { CartProvider } from "../../lib/cart";
 import { CartDrawer, Footer, Header, SmoothScroll, SupportButton } from "../Layout";
 import Loader from "./Loader";
 import PageTransition from "./PageTransition";
+import { BackToTop, ScrollProgress } from "../fx/motion";
 
 const ADMIN = "/adminsawab";
 
@@ -35,11 +36,12 @@ export default function Shell({ children }) {
         {!isAdmin && <Footer />}
         {!isAdmin && <CartDrawer />}
         {!isAdmin && <SupportButton />}
+        {!isAdmin && <><ScrollProgress /><BackToTop /></>}
       </MotionConfig>
       <Toaster theme="dark" position="top-center" toastOptions={{
         style: {
-          background: "oklch(0.14 0.005 260)", border: "1px solid oklch(0.7 0.01 250 / 0.2)", color: "oklch(0.94 0.005 90)",
-          fontFamily: "Space Grotesk, monospace", letterSpacing: "0.06em", fontSize: "12px", textTransform: "uppercase",
+          background: "var(--color-ink-2)", border: "1px solid var(--line)", color: "var(--color-bone)",
+          fontFamily: "var(--font-sans)", letterSpacing: "0.06em", fontSize: "13px", borderRadius: 0,
         },
       }} />
     </CartProvider>

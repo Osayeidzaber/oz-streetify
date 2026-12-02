@@ -17,12 +17,12 @@ function TopStrip() {
   const ann = storefront.announcement;
   const text = ann?.enabled && ann.text ? ann.text : "Cash on delivery · bKash · All 64 districts";
   const body = (
-    <span className="inline-flex items-center gap-3">
-      <Ornament name="stars" className="h-3.5 w-auto" />{text}<Ornament name="stars" className="h-3.5 w-auto" />
+    <span className="inline-flex max-w-full items-center gap-3">
+      <Ornament name="stars" className="hidden min-[400px]:block h-3.5 w-auto" /><span className="truncate">{text}</span><Ornament name="stars" className="hidden min-[400px]:block h-3.5 w-auto" />
     </span>
   );
   return (
-    <div className="h-8 grid place-items-center bg-[#050506] border-b line text-[9px] md:text-[10px] uppercase tracking-[.22em] text-[#c9ccd0] px-4 text-center">
+    <div className="h-8 grid place-items-center bg-[#050506] border-b line text-[11px] md:text-xs uppercase tracking-[.06em] min-[400px]:tracking-[.1em] md:tracking-[.16em] text-[#c9ccd0] whitespace-nowrap overflow-hidden px-3 text-center">
       {ann?.enabled && ann.link ? <a href={ann.link} className="hover:text-bone">{body}</a> : body}
     </div>
   );
@@ -35,15 +35,15 @@ function BagButton({ compact }) {
     return (
       <button onClick={cart.open} className="relative w-11 h-11 grid place-items-center" aria-label={label}>
         <ShoppingBag className="w-5 h-5" strokeWidth={1.6} />
-        {cart.count > 0 && <span key={cart.count} className="badge-pop absolute top-1.5 right-1 w-4 h-4 rounded-full bg-[image:var(--silver)] text-ink text-[9px] font-bold grid place-items-center tabular-nums">{cart.count}</span>}
+        {cart.count > 0 && <span key={cart.count} className="badge-pop absolute top-1.5 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[image:var(--silver)] text-ink text-[11px] font-bold grid place-items-center tabular-nums">{cart.count}</span>}
       </button>
     );
   }
   return (
     <button onClick={cart.open} aria-label={label}
-      className="inline-flex items-center gap-2.5 h-11 px-4 rounded-full border border-white/20 hover:border-white/50 transition text-[10px] uppercase tracking-[.2em]">
+      className="inline-flex items-center gap-2.5 h-11 px-4 rounded-full border border-white/20 hover:border-white/50 transition text-xs uppercase tracking-[.18em]">
       <ShoppingBag className="w-[18px] h-[18px]" strokeWidth={1.6} /> Bag
-      <span key={cart.count} className="badge-pop w-5 h-5 rounded-full bg-[image:var(--silver)] text-ink text-[10px] font-bold grid place-items-center tabular-nums tracking-normal">{cart.count}</span>
+      <span key={cart.count} className="badge-pop w-5 h-5 rounded-full bg-[image:var(--silver)] text-ink text-[11px] font-bold grid place-items-center tabular-nums tracking-normal">{cart.count}</span>
     </button>
   );
 }
@@ -74,18 +74,18 @@ export default function Header() {
     <>
       <div className="fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)] bg-[#050506]/90">
         <div className={cn("transition-[margin] duration-300", scrolled && "-mt-8")}><TopStrip /></div>
-        <header className={cn("border-b transition-colors duration-300 backdrop-blur-md", scrolled ? "border-white/15" : "line")}>
+        <header className={cn("border-b transition-colors duration-300 ", scrolled ? "border-white/15" : "line")}>
           <div className="mx-auto max-w-[1440px] h-16 md:h-[84px] px-2 md:px-10 grid grid-cols-[1fr_auto_1fr] items-center">
-            <nav className="hidden md:flex items-center gap-8" aria-label="Main">
+            <nav className="hidden lg:flex items-center gap-6 xl:gap-8" aria-label="Main">
               {NAV.map((n) => (
                 <NavLink key={n.label} to={n.to} end={n.end}
-                  className={({ isActive }) => cn("text-[10px] uppercase tracking-[.26em] py-1.5 border-b transition-colors",
+                  className={({ isActive }) => cn("text-xs uppercase tracking-[.2em] py-1.5 border-b transition-colors",
                     isActive && !n.to.includes("#") ? "text-bone border-bone" : "text-fog border-transparent hover:text-bone")}>
                   {n.label}
                 </NavLink>
               ))}
             </nav>
-            <button className="md:hidden w-11 h-11 grid place-items-center justify-self-start" onClick={() => setMenu(true)} aria-label="Open menu" aria-expanded={menu}>
+            <button className="lg:hidden w-11 h-11 grid place-items-center justify-self-start" onClick={() => setMenu(true)} aria-label="Open menu" aria-expanded={menu}>
               <Menu className="w-5 h-5" strokeWidth={1.6} />
             </button>
             {logo}
@@ -95,8 +95,8 @@ export default function Header() {
                   <Search className="w-5 h-5" strokeWidth={1.6} />
                 </button>
               </Tip>
-              <span className="hidden md:inline-flex"><Tip label="Open your bag"><span className="inline-flex"><BagButton /></span></Tip></span>
-              <span className="md:hidden"><BagButton compact /></span>
+              <span className="hidden lg:inline-flex"><Tip label="Open your bag"><span className="inline-flex"><BagButton /></span></Tip></span>
+              <span className="lg:hidden"><BagButton compact /></span>
             </div>
           </div>
         </header>

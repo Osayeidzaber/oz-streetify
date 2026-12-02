@@ -2,6 +2,7 @@
 import { Link } from "@/lib/router";
 import { Instagram } from "lucide-react";
 import Ornament from "../ui/Ornament";
+import MicroSlats from "../reactbits/MicroSlats";
 import { igUrl, useSettings } from "../../lib/site";
 import { useCatalog } from "../../lib/products";
 
@@ -13,8 +14,9 @@ export default function Footer() {
 
   return (
     <footer className="relative mt-24 md:mt-32 border-t line bg-[#030303]">
+      <div aria-hidden className="absolute inset-0 overflow-hidden"><div className="absolute inset-0 opacity-25 [mask-image:linear-gradient(#000,transparent_75%)]"><MicroSlats preset="swell" color="#7d838a" glintColor="#ffffff" backgroundColor="#030303" slatWidth={8} slatHeight={22} gap={3} cursorStrength={0.6} /></div></div>
       <Ornament name="drape" className="absolute left-1/2 -translate-x-1/2 -top-6 h-12 md:h-16 w-auto" />
-      <div className="mx-auto max-w-[1440px] px-5 md:px-10 pt-20 pb-10">
+      <div className="relative mx-auto max-w-[1440px] px-5 md:px-10 pt-20 pb-10">
         <div className="text-center">
           <p className="gothic chrome text-5xl md:text-8xl">Streetify your closet today</p>
         </div>

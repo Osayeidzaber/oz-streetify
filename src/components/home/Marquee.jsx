@@ -1,5 +1,7 @@
 "use client";
 import Ornament from "../ui/Ornament";
+import { VelocityMarquee } from "../fx/ui";
+import { GrainBand } from "../fx/shaders";
 
 const WORDS = ["Streetify", "Est. 2025", "Dhaka", "Heavyweight", "Gothic", "Limited drops", "64 districts", "Stay strange"];
 
@@ -17,7 +19,8 @@ export default function Marquee() {
   );
   return (
     <section aria-label="Streetify" className="marquee-band relative mt-6 md:mt-10 border-y line py-3 md:py-4 overflow-hidden bg-[#050506]">
-      <div className="marquee-track">{row(false)}{row(true)}</div>
+      <GrainBand opacity={0.6} />
+      <VelocityMarquee base={60} className="relative">{row(false)}</VelocityMarquee>
     </section>
   );
 }

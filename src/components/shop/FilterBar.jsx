@@ -1,19 +1,23 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { Search, X } from "lucide-react";
+import { motion } from "framer-motion";
 import { cn } from "../../lib/utils";
 
-function Chip({ on, children, ...rest }) {
+/** Text tab with a chrome underline that slides to the selected one. */
+function Tab({ on, children, ...rest }) {
   return (
     <button type="button" aria-pressed={on} {...rest}
-      className={cn("shrink-0 min-h-10 px-4 md:px-5 rounded-full text-[9px] md:text-[10px] uppercase tracking-[.2em] border transition-colors",
-        on ? "chrome-fill border-transparent" : "border-white/15 text-bone hover:border-white/45")}>
+      className={cn("relative shrink-0 min-h-11 px-1 text-xs uppercase tracking-[.18em] whitespace-nowrap transition-colors",
+        on ? "text-bone" : "text-fog hover:text-bone")}>
       {children}
+      {on && <motion.span layoutId="shop-tab" aria-hidden className="absolute left-0 right-0 bottom-1.5 h-px"
+        style={{ background: "linear-gradient(90deg,#7d838a,#fff,#9fa5ab)" }} transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
     </button>
   );
 }
 
-/** Collection chips, search and sort, between two hairlines. Chips scroll sideways on phones. */
+/** Collection tabs, search and sort, between two hairlines. Chips scroll sideways on phones. */
 export default function FilterBar({ collections, cat, setCat, sort, setSort, q, setQ, autoFocusSearch }) {
   const input = useRef(null);
   useEffect(() => { if (autoFocusSearch) input.current?.focus(); }, [autoFocusSearch]);
@@ -21,13 +25,15 @@ export default function FilterBar({ collections, cat, setCat, sort, setSort, q, 
   return (
     <section className="sticky top-16 md:top-[84px] z-30 mt-8 md:mt-12 bg-[#050506]/85 backdrop-blur-md">
       <div className="mx-auto max-w-[1440px] md:px-10">
-      <div className="md:border-y line md:py-4 flex flex-col md:flex-row md:items-center gap-3 md:gap-6">
-        <div className="no-scrollbar flex gap-2 overflow-x-auto px-5 md:px-0 md:flex-wrap md:flex-1">
-          <Chip on={cat === "All"} onClick={() => setCat("All")}>All</Chip>
-          {collections.map((c) => <Chip key={c.id} on={cat === c.handle} onClick={() => setCat(c.handle)}>{c.title}</Chip>)}
+      <div className="border-y line md:py-2 flex flex-col lg:flex-row lg:items-center gap-0 lg:gap-8">
+        <div className="no-scrollbar flex items-center gap-6 md:gap-8 overflow-x-auto px-5 md:px-0 lg:flex-1 min-w-0
+          [mask-image:linear-gradient(90deg,#000_calc(100%-48px),transparent)]">
+          <Tab on={cat === "All"} onClick={() => setCat("All")}>All</Tab>
+          {collections.map((c) => <Tab key={c.id} on={cat === c.handle} onClick={() => setCat(c.handle)}>{c.title}</Tab>)}
+          <span aria-hidden className="shrink-0 w-6" />
         </div>
-        <div className="flex items-center gap-2 px-5 md:px-0 border-y md:border-0 line py-3 md:py-0">
-          <label className="relative flex-1 md:w-60">
+        <div className="flex items-center gap-2 px-5 md:px-0 border-t lg:border-0 line py-3 lg:py-0 shrink-0">
+          <label className="relative flex-1 lg:w-56 lg:flex-none">
             <span className="sr-only">Search products</span>
             <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-fog" strokeWidth={1.6} />
             <input ref={input} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search"
@@ -41,7 +47,7 @@ export default function FilterBar({ collections, cat, setCat, sort, setSort, q, 
           <label className="relative">
             <span className="sr-only">Sort</span>
             <select value={sort} onChange={(e) => setSort(e.target.value)}
-              className="appearance-none min-h-10 rounded-full bg-transparent border border-white/15 pl-4 pr-8 text-[10px] uppercase tracking-[.2em] text-bone outline-none focus:border-bone">
+              className="appearance-none min-h-10 rounded-full bg-transparent border border-white/15 pl-4 pr-8 text-xs uppercase tracking-[.16em] text-bone outline-none focus:border-bone">
               <option value="featured" className="bg-ink">Sort: Featured</option>
               <option value="az" className="bg-ink">Name A–Z</option>
               <option value="za" className="bg-ink">Name Z–A</option>

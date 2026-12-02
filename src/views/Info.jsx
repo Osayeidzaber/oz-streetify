@@ -1,4 +1,8 @@
 "use client";
+import Stepper, { Step } from "../components/reactbits/Stepper";
+import { ChromeShader, MeshShader, SmokeShader, SpiralShader } from "../components/fx/shaders";
+import { Float } from "../components/fx/motion";
+import { GlitchText } from "../components/fx/text";
 import { useEffect } from "react";
 import { Link } from "@/lib/router";
 import { ArrowRight } from "lucide-react";
@@ -25,13 +29,14 @@ export function About() {
   return (
     <>
       <section className="relative overflow-hidden text-center px-5 pt-[124px] md:pt-[160px] h-[620px] md:h-[760px]">
+        <ChromeShader opacity={0.18} />
         <Ornament name="sword" className="absolute left-1/2 -translate-x-1/2 top-[110px] md:top-[130px] h-[480px] md:h-[620px] w-auto opacity-45" />
         <p className="relative eyebrow">About</p>
         <h1 className="relative gothic chrome text-[24vw] md:text-[170px] leading-none mt-[90px] md:mt-[110px]">Streetify</h1>
         <p className="relative font-display font-medium text-xl md:text-3xl mt-5 text-balance">Heavyweight streetwear, <span className="accent chrome text-[1.12em]">made for Bangladesh.</span></p>
       </section>
       <section className="mx-auto max-w-[1200px] px-5 md:px-10 grid md:grid-cols-2 gap-10 md:gap-20 items-center">
-        <div className="frame order-2 md:order-1"><img src="/brand/social-preview.png" alt="Streetify chrome logo" className="block w-full aspect-[4/5] object-cover" /></div>
+        <div className="frame order-2 md:order-1 relative overflow-hidden"><img src="/brand/social-preview.png" alt="Streetify chrome logo" className="block w-full aspect-[4/5] object-cover" /><MeshShader className="mix-blend-screen" opacity={0.25} /></div>
         <div className="order-1 md:order-2">
           <h2 className="font-display text-4xl md:text-[52px] leading-[1.05]">Heavyweight <span className="accent chrome text-[1.12em]">on purpose.</span></h2>
           <p className="mt-6 text-[17px] leading-relaxed text-fog">Streetify started in Dhaka in 2025. We make oversized tees, wide-leg pants and jerseys in small runs, and ship them to all 64 districts.</p>
@@ -43,6 +48,22 @@ export function About() {
             <Ornament name="bat-heart" className="h-16 md:h-20 w-auto" />
           </div>
         </div>
+      </section>
+      <section className="mx-auto max-w-[1440px] px-5 md:px-10 pt-24 md:pt-32 grid md:grid-cols-[1fr_auto] gap-10 items-center">
+        <div>
+          <h2 className="font-display text-3xl md:text-5xl">How to <span className="accent chrome text-[1.12em]">order.</span></h2>
+          <p className="mt-4 text-fog max-w-[44ch] leading-relaxed">Four steps from the feed to your door. Tap through them.</p>
+        </div>
+        <Stepper width={420} radius={0} theme="dark" accentColor="#d9dde1" completeButtonText="Shop now" nextButtonText="Next"
+          onFinalStepCompleted={() => { window.location.href = "/shop"; }} className="max-w-full"
+          style={{ "--stepper-frame": "#0a0b0c", "--stepper-frame-edge": "rgba(220,225,230,.14)", "--stepper-tile": "linear-gradient(180deg,#26292d,#17191c)",
+            "--stepper-well": "rgba(255,255,255,.04)", "--stepper-solid": "linear-gradient(#f4f5f7,#aeb3b8)", "--stepper-solid-hover": "linear-gradient(#ffffff,#c9ced4)", "--stepper-solid-ink": "#0a0b0c",
+            "--stepper-ink": "#ecedef", "--stepper-muted": "#9aa0a6", fontFamily: "var(--font-sans)" }}>
+          <Step><h3 className="font-display text-xl">Pick a piece</h3><p className="mt-2 text-sm text-fog">Browse the shop or a collection and open the one you like.</p></Step>
+          <Step><h3 className="font-display text-xl">Choose size and colour</h3><p className="mt-2 text-sm text-fog">Check the size chart on the product page if you're between sizes.</p></Step>
+          <Step><h3 className="font-display text-xl">Pay your way</h3><p className="mt-2 text-sm text-fog">Cash on delivery or bKash. The options for your district show at checkout.</p></Step>
+          <Step><h3 className="font-display text-xl">Track it</h3><p className="mt-2 text-sm text-fog">Every order gets a private tracking page. Delivery to all 64 districts.</p></Step>
+        </Stepper>
       </section>
       <section className="text-center pt-24 md:pt-32 px-5">
         <Ornament name="divider" className="mx-auto h-12 md:h-16 w-auto" />
@@ -60,7 +81,7 @@ function Channel({ href, ornament, title, sub, action, external = true }) {
       <div className="h-16 md:h-20 flex items-center"><Ornament name={ornament} className="h-full w-auto" /></div>
       <h2 className="font-display text-2xl mt-5">{title}</h2>
       <p className="mt-2 text-sm text-fog break-words">{sub}</p>
-      <span className="eyebrow !text-bone !text-[10px] inline-flex items-center gap-2 mt-6">{action}<ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" aria-hidden /></span>
+      <span className="eyebrow !text-bone !text-xs inline-flex items-center gap-2 mt-6">{action}<ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" aria-hidden /></span>
     </a>
   );
 }
@@ -73,17 +94,18 @@ export function Contact() {
   return (
     <>
       <PageHero label="Contact" title="Talk to us" lead={`Orders, sizing, payments, custom prints. WhatsApp is the fastest way to reach us. We reply ${hours}.`} />
-      <section className="mx-auto max-w-[1440px] px-5 md:px-10 pt-12 md:pt-16 grid sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+      <section className="relative isolate mx-auto max-w-[1440px] px-5 md:px-10 pt-12 md:pt-16 grid sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+        <SmokeShader className="-z-10 [mask-image:radial-gradient(ellipse_at_center,#000,transparent_70%)]" opacity={0.3} />
         {whatsapp && <Channel href={`https://wa.me/${whatsapp}`} ornament="chain-cross" title="WhatsApp" sub="Fastest for order questions." action="Open chat" />}
         {instagram && <Channel href={`https://instagram.com/${instagram}`} ornament="chrome-star" title="Instagram" sub={`@${instagram}`} action="Send a DM" />}
         {phone && <Channel href={`tel:+88${phone}`} ornament="cross-b" title="Phone" sub={phone} action="Call" external={false} />}
         {email && <Channel href={`mailto:${email}`} ornament="star-eye" title="Email" sub={email} action="Write" external={false} />}
       </section>
       <section className="mx-auto max-w-[1440px] px-5 md:px-10 pt-4 md:pt-5 grid md:grid-cols-3 gap-4 md:gap-5">
-        <div className="border line p-6"><p className="eyebrow !text-[9px]">Delivery</p><p className="font-display text-lg mt-2">All 64 districts in Bangladesh</p></div>
-        <div className="border line p-6"><p className="eyebrow !text-[9px]">Payment</p><p className="font-display text-lg mt-2">bKash · Cash on delivery</p></div>
+        <div className="border line p-6"><p className="eyebrow !text-xs">Delivery</p><p className="font-display text-lg mt-2">All 64 districts in Bangladesh</p></div>
+        <div className="border line p-6"><p className="eyebrow !text-xs">Payment</p><p className="font-display text-lg mt-2">bKash · Cash on delivery</p></div>
         <Link to="/track" className="border line p-6 hover:border-white/40 transition-colors">
-          <p className="eyebrow !text-[9px]">Already ordered?</p>
+          <p className="eyebrow !text-xs">Already ordered?</p>
           <p className="font-display text-lg mt-2 inline-flex items-center gap-2">Track your order <ArrowRight className="w-4 h-4" aria-hidden /></p>
         </Link>
       </section>
@@ -149,10 +171,11 @@ export function Terms() {
 export function NotFound() {
   usePageTitle("Page not found | Streetify");
   return (
-    <section className="relative overflow-hidden min-h-[86vh] text-center px-5 pt-[130px] md:pt-[170px]">
-      <Ornament name="eye-horn" className="mx-auto h-40 md:h-56 w-auto opacity-80" />
-      <h1 className="gothic chrome text-[20vw] md:text-[110px] leading-none mt-2">Lost soul</h1>
-      <p className="font-display text-xl md:text-2xl mt-4">This page doesn't exist</p>
+    <section className="relative overflow-hidden min-h-[calc(86vh/var(--z,1))] text-center px-5 pt-[130px] md:pt-[170px]">
+      <SpiralShader />
+      <Float className="relative"><Ornament name="eye-horn" className="mx-auto h-40 md:h-56 w-auto opacity-80" /></Float>
+      <h1 className="relative gothic text-[20vw] md:text-[110px] leading-none mt-2"><GlitchText className="chrome">Lost soul</GlitchText></h1>
+      <p className="relative font-display text-xl md:text-2xl mt-4">This page doesn't exist</p>
       <p className="mt-2 text-fog">The link may be old, or the product may have been removed.</p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link to="/shop" className="btn-chrome px-8 min-h-12">Browse the shop</Link>

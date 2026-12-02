@@ -23,8 +23,8 @@ export default function Home() {
       <Marquee />
       {cd?.enabled && cd.ends_at && <Countdown endsAt={cd.ends_at} title={cd.title || "Next drop"} />}
       <Categories collections={collections} products={products} />
-      <WhyStreetify />
       <InStock products={featured} loading={loading} />
+      <WhyStreetify />
       <CustomDrops />
     </>
   );

@@ -10,6 +10,7 @@ import { cn } from "../../lib/utils";
 import { BASE } from "../AdminApp";
 import { saveProduct } from "../productSave";
 import BulkEdit from "./BulkEdit";
+import HoldButton from "../../components/reactbits/HoldButton";
 import {
   Badge, Button, Card, Empty, Field, ImageDrop, Input, Modal, NumberInput, PageHeader, RowsEditor, SaveBar, Select,
   Segmented, Spinner, Textarea, slugify, tk, useDirty,
@@ -52,8 +53,8 @@ export function Products() {
     toast.success(`${sel.size} product${sel.size > 1 ? "s" : ""} updated.`);
     setSel(new Set()); load(); loadCatalog(true).catch(() => {});
   };
-  const bulkDelete = async () => {
-    if (!confirm(`Delete ${sel.size} product(s) forever? Past orders keep their details.`)) return;
+  const bulkDelete = async (held) => {
+    if (held !== true && !confirm(`Delete ${sel.size} product(s) forever? Past orders keep their details.`)) return;
     const { error } = await supabase.from("products").delete().in("id", [...sel]);
     if (error) return toast.error(error.message);
     setSel(new Set()); load();
@@ -103,7 +104,7 @@ export function Products() {
             <Button size="sm" onClick={() => bulk({ status: "active" })}>Set active</Button>
             <Button size="sm" onClick={() => bulk({ status: "draft" })}>Set draft</Button>
             <Button size="sm" onClick={() => bulk({ status: "archived" })}>Archive</Button>
-            <Button size="sm" variant="danger" onClick={bulkDelete}>Delete</Button>
+            <HoldButton size="sm" radius={10} holdTime={1500} backgroundColor="#241214" fillColor="#ff6b6b" textColor="#FF8A8A" doneLabel="Deleted" onHold={() => bulkDelete(true)}>Hold to delete</HoldButton>
           </div>
         )}
         {!rows ? <div className="py-16 grid place-items-center"><Spinner /></div>

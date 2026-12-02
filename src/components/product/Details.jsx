@@ -30,6 +30,7 @@ export default function Details({ p }) {
         {p.description && <Fold value="description" title="Description"><p className="whitespace-pre-line">{p.description}</p></Fold>}
         {(p.fabric || p.gsm) && <Fold value="fabric" title="Fabric">{[p.gsm && `${p.gsm}.`, p.fabric && `${p.fabric}.`, "Pre-shrunk before cutting, so the size you order is the size it stays."].filter(Boolean).join(" ")}</Fold>}
         {(p.fitNotes || p.fit) && <Fold value="fit" title="Fit & sizing">{p.fitNotes || p.fit}</Fold>}
+        <Fold value="care" title="Care">Wash inside out in cold water. Don't tumble dry. Iron on the reverse, never on the print.</Fold>
         <Fold value="shipping" title="Shipping">Packed in Dhaka and shipped by Steadfast to all 64 districts. You get a private tracking page as soon as the order is placed.</Fold>
       </Accordion.Root>
       <div id="size-chart" className="border line p-6 md:p-7 mt-8 md:mt-10 scroll-mt-[140px]">

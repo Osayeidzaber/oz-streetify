@@ -25,7 +25,7 @@ export default function MobileMenu({ open, onClose }) {
 
   return (
     <div role="dialog" aria-modal="true" aria-label="Menu" aria-hidden={!open}
-      className={cn("md:hidden fixed inset-0 z-[100] bg-[#050506] transition-opacity duration-300 overflow-hidden",
+      className={cn("lg:hidden fixed inset-0 z-[100] bg-[#050506] transition-opacity duration-300 overflow-hidden",
         open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none")}>
       <div className="flex items-center justify-between px-5 h-16 pt-[env(safe-area-inset-top)]">
         <img src="/brand/logo-chrome.webp" alt="Streetify" className="h-8 w-auto" />

@@ -4,6 +4,8 @@ import { Link } from "@/lib/router";
 import { ChevronRight, Clock, Package, Plus, Truck } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { BASE, useStaff } from "../AdminApp";
+import { ChromeShader } from "../../components/fx/shaders";
+import MagicBento from "../../components/reactbits/MagicBento";
 import { Badge, Card, FULFILL_BADGE, PAYMENT_BADGE, Segmented, Spinner, StatCard, StatusBadge, tk } from "../ui";
 
 const dhakaDay = (d) => d.toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
@@ -115,7 +117,8 @@ export default function Dashboard() {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+      <header className="relative isolate overflow-hidden rounded-2xl border border-[#24272D] p-6 md:p-8 flex flex-wrap items-end justify-between gap-4">
+        <ChromeShader className="-z-10 [mask-image:linear-gradient(90deg,transparent,#000)]" opacity={0.35} />
         <div>
           <p className="text-xs tracking-[0.14em] uppercase text-[#9AA0AA]">{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</p>
           <h1 className="mt-1.5 font-['Space_Grotesk',sans-serif] text-[32px] font-semibold tracking-[-0.02em] text-white">{greet}{first}</h1>
@@ -127,6 +130,20 @@ export default function Dashboard() {
           </Link>
         </div>
       </header>
+
+      {/* shortcuts (React Bits Magic Bento, silver glow) */}
+      <MagicBento className="mt-6" columns={4} rowHeight={150} gap={12} radius={16} theme="dark" glowColor="#d9dde1"
+        enableStars={false} enableTilt={false} enableMagnetism={false} clickEffect={false}
+        onItemClick={(item) => staff.navigate(`${BASE}${item.to}`)}
+        style={{ "--mb-surface": "linear-gradient(180deg,#16181c,#111316)", "--mb-tile": "linear-gradient(180deg,#26292d,#17191c)", "--mb-edge": "rgba(255,255,255,.08)" }}
+        items={[
+          { title: "Quick add", description: "Snap photos, name, price, publish.", label: "Products", to: "/products/quick", colSpan: 2 },
+          { title: `${counts.verify ?? 0} to check`, description: "bKash payments waiting for a TXN check.", label: "Payments", to: "/orders?tab=verify" },
+          { title: `${counts.ship ?? 0} to ship`, description: "Confirmed orders to pack and book.", label: "Steadfast", to: "/orders?tab=ship" },
+          { title: "Products", description: "Edit, bulk edit, stock.", label: "Catalogue", to: "/products" },
+          { title: "Collections", description: "Group pieces for the store.", label: "Catalogue", to: "/collections" },
+          { title: `${counts.transit ?? 0} in transit`, description: "Parcels on the way with Steadfast.", label: "Delivery", to: "/orders?tab=transit", colSpan: 2 },
+        ]} />
 
       {staff.isAdmin && (
         <section className="grid grid-cols-2 xl:grid-cols-4 gap-4">

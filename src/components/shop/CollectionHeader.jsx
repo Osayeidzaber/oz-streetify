@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import { animate, motion } from "framer-motion";
 import Ornament from "../ui/Ornament";
+import PatternWaves from "../reactbits/PatternWaves";
 import { EASE } from "../../lib/utils";
 
 /** Piece count that rolls to its new value when the collection changes. */
@@ -25,6 +26,9 @@ export default function CollectionHeader({ title, count, loading }) {
   const letters = Array.from(title);
   return (
     <section className="relative overflow-hidden pt-[128px] md:pt-[170px] pb-4 text-center px-5">
+      <div aria-hidden className="absolute inset-0 opacity-30">
+        <PatternWaves preset="silk" pattern="glyph" color="#9aa0a6" backgroundColor="#000000" fade="edges" fadeSize={0.6} cursorStrength={0.4} />
+      </div>
       <div aria-hidden className="absolute left-1/2 top-[55%] -translate-x-1/2 -translate-y-1/2 w-[800px] max-w-[130vw] aspect-[2/1] rounded-full bg-[radial-gradient(closest-side,#ffffff12,#0000)]" />
       <motion.div className="hidden md:block absolute left-[5%] top-[140px]" initial={{ x: -60, opacity: 0 }} animate={{ x: 0, opacity: 0.35 }} transition={{ duration: 1.1, ease: EASE }}>
         <Ornament name="window" className="h-[330px] w-auto" />

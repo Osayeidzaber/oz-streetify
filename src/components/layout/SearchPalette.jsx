@@ -31,7 +31,7 @@ export default function SearchPalette({ open, setOpen }) {
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-[120] bg-[#030304]/75 backdrop-blur-sm flex items-start justify-center px-4 pt-[12vh]"
+        <motion.div className="fixed inset-0 z-[120] bg-[#030304]/75 backdrop-blur-sm flex items-start justify-center px-4 pt-[calc(12vh/var(--z,1))]"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
           onMouseDown={(e) => e.target === e.currentTarget && setOpen(false)}>
           <motion.div initial={{ y: 16, scale: 0.98, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} exit={{ y: 8, opacity: 0 }}
@@ -41,9 +41,9 @@ export default function SearchPalette({ open, setOpen }) {
                 <Search className="w-4 h-4 text-fog shrink-0" strokeWidth={1.6} />
                 <Command.Input autoFocus value={q} onValueChange={setQ} placeholder="Search pieces, collections…"
                   className="flex-1 h-14 bg-transparent outline-none text-base text-bone placeholder:text-fog" />
-                <button onClick={() => setOpen(false)} className="text-[10px] uppercase tracking-[.2em] text-fog hover:text-bone min-h-11 px-2">Close</button>
+                <button onClick={() => setOpen(false)} className="text-xs uppercase tracking-[.16em] text-fog hover:text-bone min-h-11 px-2">Close</button>
               </div>
-              <Command.List className="max-h-[60vh] overflow-y-auto p-2" data-lenis-prevent>
+              <Command.List className="max-h-[calc(60vh/var(--z,1))] overflow-y-auto p-2" data-lenis-prevent>
                 <Command.Empty className="py-12 text-center">
                   <Ornament name="eye-horn" className="mx-auto h-20 w-auto opacity-60" />
                   <p className="mt-4 text-fog text-sm">Nothing matches “{q}”.</p>
@@ -67,7 +67,7 @@ export default function SearchPalette({ open, setOpen }) {
                         <img src={p.images[0]} alt="" loading="lazy" className="w-11 h-14 object-cover border line shrink-0" />
                         <span className="min-w-0">
                           <span className="block font-display text-[15px] truncate">{p.name}</span>
-                          <span className="block eyebrow !text-[9px] mt-1">{p.category}{isSoldOut(p) ? " · Sold out" : ""}</span>
+                          <span className="block eyebrow !text-xs mt-1">{p.category}{isSoldOut(p) ? " · Sold out" : ""}</span>
                         </span>
                         <span className="ml-auto text-sm tabular-nums text-fog">{price ? formatTaka(price) : ""}</span>
                       </Command.Item>

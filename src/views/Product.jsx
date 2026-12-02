@@ -1,4 +1,5 @@
 "use client";
+import { RecentlyViewed, useRememberViewed } from "../components/fx/product";
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "@/lib/router";
 import { toast } from "sonner";
@@ -29,7 +30,7 @@ function Facts({ p }) {
   return (
     <dl className="flex flex-wrap gap-x-7 gap-y-4 mt-6">
       {facts.map(([k, val]) => (
-        <div key={k}><dt className="eyebrow !text-[9px]">{k}</dt><dd className="font-display text-lg md:text-[22px] mt-1">{val}</dd></div>
+        <div key={k}><dt className="eyebrow !text-xs">{k}</dt><dd className="font-display text-lg md:text-[22px] mt-1">{val}</dd></div>
       ))}
     </dl>
   );
@@ -39,6 +40,7 @@ export default function Product() {
   const { slug } = useParams();
   const [params, setParams] = useSearchParams();
   const { product: p, loading, all } = useProduct(slug);
+  useRememberViewed(p?.slug);
   const [imgIdx, setImgIdx] = useState(0);
   const [colorId, setColorId] = useState(params.get("color"));
   const [size, setSize] = useState(null);
@@ -83,7 +85,7 @@ export default function Product() {
   const buyNow = () => { if (!validate()) return; cart.add(p, v, size, qty); cart.close(); navigate("/checkout"); };
 
   const crumbs = (
-    <p className="eyebrow !text-[9px] md:!text-[10px]">
+    <p className="eyebrow !text-xs">
       <Link to="/shop" className="hover:text-bone">Shop</Link>
       {p.category && <> / <Link to={`/shop?c=${p.collectionHandles[0]}`} className="hover:text-bone">{p.category}</Link></>}
     </p>
@@ -118,6 +120,7 @@ export default function Product() {
       <Assurances />
       <Details p={p} />
       <Related products={related} />
+      <RecentlyViewed all={all} exclude={p.slug} />
 
       {/* phone: buttons stay at the bottom, clear of the home indicator */}
       <div className="md:hidden fixed bottom-0 inset-x-0 z-40 px-4 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-[#030303] via-[#030303] to-transparent grid grid-cols-2 gap-2.5">

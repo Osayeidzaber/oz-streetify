@@ -11,6 +11,7 @@ import Dashboard from "./pages/Dashboard";
 import { OrderDetail, Orders } from "./pages/Orders";
 import { ProductEdit, Products } from "./pages/Products";
 import QuickAdd from "./pages/QuickAdd";
+import CommandPalette from "./CommandPalette";
 import Collections from "./pages/Collections";
 import { CustomerDetail, Customers } from "./pages/Customers";
 import Discounts from "./pages/Discounts";
@@ -77,6 +78,7 @@ function SideNav({ staff, onNavigate }) {
         <Search className="w-[15px] h-[15px]" />
         <input value={q} onChange={(e) => setQ(e.target.value)} type="search" aria-label="Search orders" placeholder="Search orders…" className="flex-1 min-w-0 bg-transparent outline-none text-[13px] text-[#ECEEF1] placeholder:text-[#6E747E]" />
       </form>
+      <div className="mx-0.5 mb-2.5"><CommandPalette base={BASE} navigate={navigate} /></div>
       <nav className="flex flex-col gap-0.5">
         {NAV.filter((n) => !n.admin || isAdmin).map((n, i) => (
           <motion.div key={n.label} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.04 * i, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>

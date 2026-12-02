@@ -117,13 +117,19 @@ export async function loadCatalog(force = false) {
 export function useCatalog() {
   const [state, setState] = useState(cache ?? { collections: [], products: [] });
   const [loading, setLoading] = useState(!cache);
+  const [error, setError] = useState(null);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     listeners.add(setState);
     let alive = true;
-    loadCatalog().then((r) => alive && setState(r)).catch((e) => console.error(e)).finally(() => alive && setLoading(false));
+    setError(null);
+    loadCatalog(attempt > 0).then((r) => alive && setState(r))
+      .catch((e) => { console.error(e); if (alive) setError(e); })
+      .finally(() => alive && setLoading(false));
     return () => { alive = false; listeners.delete(setState); };
-  }, []);
-  return { ...state, loading };
+  }, [attempt]);
+  const retry = () => { setLoading(true); setAttempt((n) => n + 1); };
+  return { ...state, loading, error, retry };
 }
 
 export function useProducts() {

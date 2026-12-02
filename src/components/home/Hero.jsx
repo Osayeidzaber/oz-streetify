@@ -4,6 +4,8 @@ import { Link } from "@/lib/router";
 import { animate, motion, useInView, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowRight, Instagram } from "lucide-react";
 import Ornament from "../ui/Ornament";
+import FluxLines from "../reactbits/FluxLines";
+import { BorderBeam, Sparkles } from "../fx/ui";
 import { igUrl, useSettings } from "../../lib/site";
 import { EASE } from "../../lib/utils";
 
@@ -59,9 +61,13 @@ export default function Hero() {
   const rise = (d) => ({ initial: { y: 28, opacity: 0 }, animate: { y: 0, opacity: 1 }, transition: { duration: 0.9, ease: EASE, delay: 0.25 + d } });
 
   return (
-    <section ref={ref} onMouseMove={onMove} className="relative overflow-hidden min-h-[100svh] flex flex-col items-center justify-center text-center px-5 pt-[120px] md:pt-[140px] pb-16">
+    <section ref={ref} onMouseMove={onMove} className="relative overflow-hidden min-h-[calc(100svh/var(--z,1))] flex flex-col items-center justify-center text-center px-5 pt-[120px] md:pt-[140px] pb-16">
       {/* soft spotlight behind the wordmark */}
       <div aria-hidden className="absolute left-1/2 top-[42%] -translate-x-1/2 -translate-y-1/2 w-[900px] max-w-[140vw] aspect-square rounded-full bg-[radial-gradient(circle,#ffffff14,#0000_62%)]" />
+      <div aria-hidden className="absolute inset-0 opacity-40 [mask-image:radial-gradient(ellipse_at_center,#000_20%,transparent_72%)]">
+        <FluxLines colors={["#ffffff", "#c9ced4", "#7d838a"]} speed={0.35} scale={1.8} glow={1.4} shimmer={1} lineWidth={0.8} flowDirection="down" clickSwirl={false} mouseStrength={0.6} />
+      </div>
+      <Sparkles count={16} className="max-w-[900px] mx-auto" />
       <Ornament name="cross-tall" className="hidden lg:block absolute left-[6%] top-1/2 -translate-y-1/2 h-[420px] w-auto opacity-45" />
       <Ornament name="cross-tall" className="hidden lg:block absolute right-[6%] top-1/2 -translate-y-1/2 h-[420px] w-auto opacity-45" />
       {FLOAT.map(([n, c, d]) => <Floater key={n} name={n} className={c} depth={d} mx={mx} my={my} scrollY={scrollY} />)}
@@ -79,7 +85,7 @@ export default function Hero() {
         <motion.div {...rise(0.5)}><Ornament name="divider" className="mx-auto mt-3 h-9 md:h-14 w-auto" /></motion.div>
 
         <motion.div {...rise(0.6)} className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
-          <Link to="/shop" className="btn-chrome min-h-[52px] px-8 gap-2.5">Shop the collection <ArrowRight className="w-4 h-4" aria-hidden /></Link>
+          <span className="relative inline-flex rounded-full"><Link to="/shop" className="btn-chrome min-h-[52px] px-8 gap-2.5 w-full">Shop the collection <ArrowRight className="w-4 h-4" aria-hidden /></Link><BorderBeam /></span>
           <a href={igUrl(general.instagram)} target="_blank" rel="noopener noreferrer" className="btn-ghost min-h-[52px] px-7 gap-2.5">
             <Instagram className="w-4 h-4" aria-hidden /> @{general.instagram}
           </a>
