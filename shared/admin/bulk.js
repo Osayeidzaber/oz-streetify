@@ -30,3 +30,11 @@ export function snapshot(products) {
     collectionIds: (p.product_collections ?? []).map((c) => c.collection_id), badge: p.badge, status: p.status,
   }));
 }
+
+/** Parse the bulk price box. Returns an op for applyPrice, or null when the input can't be applied. */
+export function parsePriceOp(mode, text) {
+  const value = Number(String(text).trim());
+  if (!String(text).trim() || !Number.isFinite(value)) return null;
+  if (mode === "set" ? value <= 0 : value === 0) return null;
+  return { mode, value };
+}

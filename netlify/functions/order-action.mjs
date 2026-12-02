@@ -5,7 +5,7 @@
 import { addEvent, db, fail, getSettings, json, paymentStatusFor, readJson, requireStaff } from "../lib/core.mjs";
 import { applyCourierStatus, bookParcel, parcelStatus, steadfastConfigured } from "../lib/steadfast.mjs";
 import { notify } from "../lib/notify.mjs";
-import { unverifyAmount } from "../../shared/admin/payments.js";
+import { canUnverify, unverifyAmount } from "../../shared/admin/payments.js";
 
 async function load(id) {
   const { data } = await db().from("orders").select("*").eq("id", id).maybeSingle();
@@ -72,6 +72,8 @@ export default async (req) => {
   try {
     switch (b.action) {
       case "verify_payment": {
+        // the check list sends expect_pending so a repeated tap can't add the amount twice
+        if (b.expect_pending && order.payment_status !== "pending_verification") return fail("This payment was already handled.", 409);
         const amount = Math.round(Number(b.amount ?? order.upfront_amount));
         if (!(amount > 0)) return fail("Enter the amount you received.");
         const paid = order.paid_amount + amount;
@@ -83,6 +85,7 @@ export default async (req) => {
         // Undo for the payment check list: take the verified amount back off and wait for a check again.
         const amount = Math.round(Number(b.amount ?? order.upfront_amount));
         if (!(amount > 0)) return fail("Missing amount to undo.");
+        if (!canUnverify(order, amount)) return fail("This payment changed since it was verified. Open the order to fix it.", 409);
         await db().from("orders").update({ paid_amount: unverifyAmount(order.paid_amount, amount), payment_status: "pending_verification" }).eq("id", order.id);
         await addEvent(order.id, "payment", `Payment verification of ৳${amount} undone.`, actor);
         break;

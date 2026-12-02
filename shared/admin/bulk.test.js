@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applyPrice, applyStock, snapshot } from "./bulk.js";
+import { applyPrice, applyStock, parsePriceOp, snapshot } from "./bulk.js";
 
 const p = () => ({ id: "a", price: 1000, colors: [{ id: "c", price: 1200 }], product_variants: [{ id: "v", price: null, stock: 3 }] });
 
@@ -24,4 +24,13 @@ test("snapshot is a deep copy", () => {
   const s = snapshot([src]);
   src.colors[0].price = 1;
   assert.equal(s[0].colors[0].price, 1200);
+});
+
+test("parsePriceOp rejects junk", () => {
+  assert.equal(parsePriceOp("set", "-"), null);
+  assert.equal(parsePriceOp("set", "."), null);
+  assert.equal(parsePriceOp("set", "0"), null);
+  assert.deepEqual(parsePriceOp("set", "1290"), { mode: "set", value: 1290 });
+  assert.deepEqual(parsePriceOp("pct", "-10"), { mode: "pct", value: -10 });
+  assert.equal(parsePriceOp("pct", "0"), null);
 });

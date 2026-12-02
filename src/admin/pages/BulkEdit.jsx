@@ -7,7 +7,7 @@ import { ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "../../lib/supabase";
 import { loadCatalog } from "../../lib/products";
-import { applyPrice, applyStock, snapshot } from "../../../shared/admin/bulk.js";
+import { applyPrice, applyStock, parsePriceOp, snapshot } from "../../../shared/admin/bulk.js";
 import { Chip, EASE, Label, Pill, fieldCls } from "../chrome";
 
 const UNDO_MS = 10_000;
@@ -28,8 +28,14 @@ async function writeProduct(id, patch, variants) {
 async function setCollections(id, before, after) {
   const add = after.filter((c) => !before.includes(c));
   const rem = before.filter((c) => !after.includes(c));
-  if (add.length) await supabase.from("product_collections").insert(add.map((c) => ({ product_id: id, collection_id: c, position: 9999 })));
-  if (rem.length) await supabase.from("product_collections").delete().eq("product_id", id).in("collection_id", rem);
+  if (add.length) {
+    const { error } = await supabase.from("product_collections").insert(add.map((c) => ({ product_id: id, collection_id: c, position: 9999 })));
+    if (error) throw error;
+  }
+  if (rem.length) {
+    const { error } = await supabase.from("product_collections").delete().eq("product_id", id).in("collection_id", rem);
+    if (error) throw error;
+  }
 }
 
 function Section({ k, title, on, setOn, children }) {
@@ -66,21 +72,23 @@ export default function BulkEdit({ open, onOpenChange, products, collections, on
   const [saving, setSaving] = useState(false);
   const n = products.length;
 
-  const valid = (!on.price || priceVal.trim() !== "") && (!on.collection || colId);
+  const priceOp = parsePriceOp(priceMode, priceVal);
+  const valid = (!on.price || priceOp) && (!on.collection || colId);
   const any = Object.values(on).some(Boolean);
   const parts = [on.price && "the price shoppers see", on.stock && "stock", on.collection && "collection", on.badge && "badge", on.status && "status"].filter(Boolean);
   const summary = parts.length ? `This changes ${parts.join(", ")} on ${n} product${n === 1 ? "" : "s"}.` : "Tick what you want to change.";
 
   const apply = async () => {
     const snap = snapshot(products);
+    const written = new Set();
     setSaving(true);
     try {
       for (const p of products) {
+        written.add(p.id);
         const patch = {};
         let variants = null;
         if (on.price) {
-          const v = Number(priceVal);
-          const r = applyPrice(p, { mode: priceMode, value: priceMode === "set" ? Math.abs(v) : v });
+          const r = applyPrice(p, priceOp);
           patch.price = r.price; patch.colors = r.colors; variants = r.variants;
         }
         if (on.stock) {
@@ -106,7 +114,11 @@ export default function BulkEdit({ open, onOpenChange, products, collections, on
       });
       setOn({});
     } catch (e) {
-      toast.error(e.message ?? "Some products didn't update.");
+      // some products may already be changed: offer Undo for those
+      const partial = snap.filter((x) => written.has(x.id));
+      toast.error(`${e.message ?? "Update failed"} — ${partial.length - 1} of ${n} were changed before it stopped.`, {
+        duration: UNDO_MS, action: partial.length ? { label: "Undo", onClick: () => restore(partial) } : undefined,
+      });
       onDone();
     } finally { setSaving(false); }
   };

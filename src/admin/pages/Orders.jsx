@@ -17,7 +17,7 @@ import {
 const TABS = [
   ["all", "All", (q) => q],
   ["action", "Needs action", (q) => q.eq("status", "open")],
-  ["verify", "Verify payment", (q) => q.eq("payment_status", "pending_verification").neq("status", "cancelled").not("manual_txn", "is", null)],
+  ["verify", "Verify payment", (q) => q.eq("payment_status", "pending_verification").neq("status", "cancelled")],
   ["ship", "To pack & ship", (q) => q.in("status", ["open", "confirmed"]).eq("fulfillment_status", "unfulfilled")],
   ["transit", "In transit", (q) => q.in("fulfillment_status", ["booked", "in_transit"])],
   ["done", "Completed", (q) => q.eq("status", "completed")],
@@ -71,8 +71,8 @@ export function Orders() {
     } catch (e) { toast.error(e.message); } finally { setBulkBusy(false); }
   };
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (quiet) => {
+    if (quiet !== true) setLoading(true);
     let query = supabase.from("orders").select("*, order_items(qty)", { count: "exact" }).order("created_at", { ascending: false });
     query = TABS.find((t) => t[0] === tab)[2](query);
     const term = q.trim();
@@ -142,7 +142,7 @@ export function Orders() {
         </div>
       )}
 
-      {tab === "verify" ? (loading ? <div className="py-16 grid place-items-center"><Spinner /></div> : <VerifyList rows={rows} onChanged={load} />) : (
+      {tab === "verify" ? (loading ? <div className="py-16 grid place-items-center"><Spinner /></div> : <VerifyList rows={rows} onChanged={() => load(true)} />) : (
       <section className="rounded-2xl border border-[#24272D] bg-[#131518] overflow-hidden">
         {loading ? <div className="py-16 grid place-items-center"><Spinner /></div>
           : rows.length === 0 ? <Empty icon={ShoppingCart} title={q ? "No matching orders" : "No orders here"} body={tab === "all" && !q ? "Orders from your store will show up here." : "Try another tab or search."} />

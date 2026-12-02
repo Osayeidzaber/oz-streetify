@@ -19,6 +19,7 @@ const ago = (d) => {
 export default function VerifyList({ rows, onChanged }) {
   const [done, setDone] = useState({});     // order id → {amount, until}
   const [busy, setBusy] = useState("");
+  const inflight = useRef(false);   // blocks a second tap before React re-renders
   const timers = useRef({});
   useEffect(() => () => Object.values(timers.current).forEach(clearTimeout), []);
 
@@ -27,18 +28,21 @@ export default function VerifyList({ rows, onChanged }) {
   };
 
   const verify = async (o) => {
-    if (busy) return;
+    if (inflight.current) return;
+    inflight.current = true;
     setBusy(o.id);
     try {
-      await api.admin("/api/admin/order-action", { order_id: o.id, action: "verify_payment", amount: o.upfront_amount });
+      await api.admin("/api/admin/order-action", { order_id: o.id, action: "verify_payment", amount: o.upfront_amount, expect_pending: true });
       setDone((d) => ({ ...d, [o.id]: { amount: o.upfront_amount } }));
       timers.current[o.id] = setTimeout(() => { delete timers.current[o.id]; onChanged?.(); }, UNDO_MS);
     } catch (e) {
       toast.error(e.message ?? "Couldn't verify.");
-    } finally { setBusy(""); }
+    } finally { inflight.current = false; setBusy(""); }
   };
 
   const undo = async (o) => {
+    if (inflight.current) return;
+    inflight.current = true;
     clearTimeout(timers.current[o.id]); delete timers.current[o.id];
     setBusy(o.id);
     try {
@@ -47,7 +51,8 @@ export default function VerifyList({ rows, onChanged }) {
       toast("Back in the list.");
     } catch (e) {
       toast.error(e.message ?? "Couldn't undo.");
-    } finally { setBusy(""); }
+      onChanged?.();
+    } finally { inflight.current = false; setBusy(""); }
   };
 
   if (!rows.length) return (
@@ -92,10 +97,12 @@ export default function VerifyList({ rows, onChanged }) {
                       <Label className="mt-4 !mb-1">Expected</Label>
                       <p className="text-2xl tabular-nums">{tk(o.upfront_amount)}</p>
                       <Label className="mt-4 !mb-1">Transaction ID</Label>
-                      <button type="button" onClick={() => copy(o.manual_txn)} className="group w-full flex items-center justify-between gap-3 border border-white/15 px-3 min-h-12 hover:border-white/40 text-left">
-                        <span className="font-mono text-xl md:text-2xl tracking-wider break-all select-all">{o.manual_txn}</span>
-                        <Copy className="w-4 h-4 shrink-0 text-[#9aa0a6] group-hover:text-white" />
-                      </button>
+                      {o.manual_txn ? (
+                        <button type="button" onClick={() => copy(o.manual_txn)} className="group w-full flex items-center justify-between gap-3 border border-white/15 px-3 min-h-12 hover:border-white/40 text-left">
+                          <span className="font-mono text-xl md:text-2xl tracking-wider break-all select-all">{o.manual_txn}</span>
+                          <Copy className="w-4 h-4 shrink-0 text-[#9aa0a6] group-hover:text-white" />
+                        </button>
+                      ) : <p className="border border-white/15 px-3 py-3 text-sm text-[#9aa0a6]">No transaction ID given. Check the order before verifying.</p>}
                       <div className="mt-4 grid grid-cols-[1fr_auto] gap-2">
                         <Pill loading={busy === o.id} disabled={!!busy} onClick={() => verify(o)}>Verified</Pill>
                         <Link to={`${BASE}/orders/${o.number}`} className="inline-flex items-center justify-center gap-1.5 rounded-full min-h-12 px-5 border border-white/25 text-xs uppercase tracking-[.16em] hover:bg-white/[0.06]">
