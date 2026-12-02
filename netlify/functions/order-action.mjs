@@ -1,10 +1,11 @@
 // POST /api/admin/order-action  (staff only)
 // body: { order_id, action, ...args }
-//   verify_payment {amount?}  · mark_paid · confirm · book_courier
+//   verify_payment {amount?}  · unverify_payment {amount} · mark_paid · confirm · book_courier
 //   refresh_courier · set_fulfillment {fulfillment_status} · cancel {reason}
 import { addEvent, db, fail, getSettings, json, paymentStatusFor, readJson, requireStaff } from "../lib/core.mjs";
 import { applyCourierStatus, bookParcel, parcelStatus, steadfastConfigured } from "../lib/steadfast.mjs";
 import { notify } from "../lib/notify.mjs";
+import { unverifyAmount } from "../../shared/admin/payments.js";
 
 async function load(id) {
   const { data } = await db().from("orders").select("*").eq("id", id).maybeSingle();
@@ -76,6 +77,14 @@ export default async (req) => {
         const paid = order.paid_amount + amount;
         await db().from("orders").update({ paid_amount: paid, payment_status: paymentStatusFor(paid, order.total) }).eq("id", order.id);
         await addEvent(order.id, "payment", `Payment of ৳${amount} verified${order.manual_txn ? ` (TXN ${order.manual_txn})` : ""}.`, actor);
+        break;
+      }
+      case "unverify_payment": {
+        // Undo for the payment check list: take the verified amount back off and wait for a check again.
+        const amount = Math.round(Number(b.amount ?? order.upfront_amount));
+        if (!(amount > 0)) return fail("Missing amount to undo.");
+        await db().from("orders").update({ paid_amount: unverifyAmount(order.paid_amount, amount), payment_status: "pending_verification" }).eq("id", order.id);
+        await addEvent(order.id, "payment", `Payment verification of ৳${amount} undone.`, actor);
         break;
       }
       case "mark_paid": {
