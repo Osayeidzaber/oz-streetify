@@ -12,7 +12,7 @@ export const DEFAULT_SETTINGS = {
   checkout: { policy_points: [], require_policy_ack: true, order_notes: true },
   policies: {},
   courier: { label_qr: true, label_size: "a6" },
-  storefront: { announcement: { enabled: false }, countdown: { enabled: false }, size_guides: { tshirt: [], pants: [] }, featured_count: 4 },
+  storefront: { announcement: { enabled: false }, countdown: { enabled: false }, size_guides: { tshirt: [], pants: [] }, featured_count: 12, product_notes: null },
 };
 
 let cache = null;
@@ -39,3 +39,10 @@ export function useSettings() {
 }
 
 export const igUrl = (handle) => `https://instagram.com/${handle}`;
+
+/** Notes under every product; the admin can edit them (Settings → Storefront → Product page notes). */
+export const DEFAULT_PRODUCT_NOTES = [
+  { title: "Delivery to your district", body: "Pick your district at checkout for the exact rate. Steadfast, all 64 districts." },
+  { title: "Pay your way", body: "bKash, advance + COD, or cash on delivery where your district allows it." },
+  { title: "Track it live", body: "Every order gets a private tracking page that updates itself." },
+];

@@ -6,3 +6,6 @@ _mirror
 .env.local
 .claude
 scripts/*.local.*
+.next
+next-env.d.ts
+.netlify

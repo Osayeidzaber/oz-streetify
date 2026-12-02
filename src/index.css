@@ -10,6 +10,10 @@
   --color-fog: oklch(78% .008 260);
   --color-chrome: oklch(86% .015 240);
   --color-rust: oklch(48% .14 40);
+  --color-blood: #d3262b;
+  --color-maroon: #5b1a1e;
+  --color-wall: #8e8e8a;
+  --color-paper: #d9d8d2;
   --color-background: var(--color-ink);
   --color-foreground: var(--color-bone);
   --color-border: oklch(28% .008 260);
@@ -35,7 +39,84 @@ body{background-image:radial-gradient(1200px 700px at 20% -10%,#27292d8c,#0000 6
 .glass{-webkit-backdrop-filter:blur(14px)saturate(140%);backdrop-filter:blur(14px)saturate(140%);background:linear-gradient(#08090bbf,#03030499);border:1px solid oklch(70% .01 250/.15)}
 .btn-chrome{isolation:isolate;color:var(--color-ink);letter-spacing:.06em;text-transform:uppercase;background:linear-gradient(#eff2f5,#a0a5ab 55%,#494e52);font-weight:600;transition:transform .25s cubic-bezier(.2,.7,.2,1),filter .25s;position:relative;box-shadow:inset 0 1px #ffffff80,inset 0 -1px #0006,0 10px 30px -12px #0009}
 .btn-chrome:hover{filter:brightness(1.08)contrast(1.05)}
-.btn-chrome:active{transform:translateY(1px)}
+.btn-chrome,.btn-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:44px;-webkit-tap-highlight-color:transparent}
+.btn-chrome:active,.btn-ghost:active{transform:scale(.97);transition-duration:.08s}
+.btn-chrome:disabled,.btn-ghost:disabled,.btn-chrome[aria-disabled=true]{opacity:.45;cursor:not-allowed;filter:none;transform:none}
+.btn-chrome:focus-visible,.btn-ghost:focus-visible{outline:2px solid var(--color-chrome);outline-offset:3px}
+/* Horizontal scrollers: fade the edges so it's clear there's more */
+.fade-x{scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 48px),transparent)}
+.fade-x::-webkit-scrollbar{display:none}
+@media (min-width:768px){.fade-x{-webkit-mask-image:none;mask-image:none}}
+/* Card → product page: the tapped photo grows into the main photo; the rest of the page cross-fades quickly. */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.2s;animation-timing-function:ease-out}
+::view-transition-group(product-photo){animation-duration:.42s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
+::view-transition-old(product-photo),::view-transition-new(product-photo){height:100%;object-fit:cover;animation-duration:.42s}
+/* Bag count acknowledges an add */
+@keyframes badge-pop{0%{transform:scale(1)}35%{transform:scale(1.45)}100%{transform:scale(1)}}
+.badge-pop{animation:badge-pop .38s cubic-bezier(.16,1,.3,1)}
+/* Reduced motion: drop movement and loops, keep fades and state colour so feedback stays legible. */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  ::view-transition-group(*){animation:none}
+  ::view-transition-old(*),::view-transition-new(*){animation-duration:.15s}
+  .badge-pop,.marquee-track,.scroll-nudge,.img-skeleton,.spotlight{animation:none}
+  .btn-chrome:active,.btn-ghost:active{transform:none}
+}
+
+/* =====================================================================
+   STOREFRONT WORLD — black, silver chrome, gothic ornaments.
+   Scoped to html.store so the admin keeps its own system.
+   Design reference: design/README.md
+   ===================================================================== */
+html.store{
+  --color-ink:#0a0b0c; --color-ink-2:#121316; --color-bone:#ecedef; --color-fog:#9aa0a6;
+  --color-chrome:#d9dde1; --color-blood:#d9dde1; --color-maroon:#9aa0a6;
+  --color-wall:#121316; --color-paper:#121316; --color-border:#ffffff24;
+  --font-display:"Cinzel", ui-serif, Georgia, serif; --font-sans:"Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-gothic:"UnifrakturMaguntia", serif; --font-accent:"Cormorant Garamond", serif;
+  --line:rgba(220,225,230,.14);
+  --chrome-grad:linear-gradient(180deg,#fff 0%,#e3e6e9 28%,#7d838a 50%,#f2f4f6 63%,#9fa5ab 82%,#fff 100%);
+  --silver:linear-gradient(#f4f5f7,#aeb3b8);
+  color-scheme:dark;
+}
+html.store body{font-family:var(--font-sans);background:radial-gradient(1100px 700px at 15% -10%,#24272b,#0000 60%),linear-gradient(#0a0b0c,#030303) fixed;background-color:#030303}
+html.store ::selection{background:#d9dde1;color:#0a0b0c}
+html.store ::-webkit-scrollbar-thumb{background:#33363a;border-radius:999px}
+html.store :focus-visible{outline:1.5px solid #ecedef;outline-offset:3px}
+
+/* Type */
+html.store .font-display{font-family:var(--font-display);font-style:normal;font-weight:700;font-stretch:100%;text-transform:none;letter-spacing:.01em;line-height:1.05}
+html.store .font-gothic,.gothic{font-family:var(--font-gothic);font-weight:400;font-style:normal;text-transform:none;letter-spacing:0;line-height:1}
+.accent{font-family:var(--font-accent);font-style:italic;font-weight:600;text-transform:none;letter-spacing:0}
+html.store .eyebrow,.label{font-family:var(--font-sans);font-weight:500;text-transform:uppercase;letter-spacing:.26em;font-size:11px;color:var(--color-fog)}
+html.store .chrome-text,.chrome{background:var(--chrome-grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:none}
+
+/* Controls: round pills, silver or outline */
+html.store .btn-chrome{background:var(--silver);color:#0a0b0c;border-radius:999px;box-shadow:inset 0 1px #fff9,0 10px 30px -14px #000;font-family:var(--font-sans);font-style:normal;font-weight:600;font-stretch:100%;text-transform:uppercase;letter-spacing:.2em;font-size:11px;transition:filter .2s,transform .12s}
+html.store .btn-chrome:after{display:none}
+html.store .btn-chrome:hover{filter:brightness(1.08)}
+html.store .btn-chrome:active{transform:scale(.98)}
+html.store .btn-ghost{background:transparent;border:1px solid #d9dde1;color:var(--color-bone);border-radius:999px;font-family:var(--font-sans);font-style:normal;font-weight:600;font-stretch:100%;text-transform:uppercase;letter-spacing:.2em;font-size:11px}
+html.store .btn-ghost:hover{background:#ffffff10}
+html.store .chrome-fill{background:var(--silver);color:#0a0b0c;box-shadow:none;border-color:#d9dde1}
+html.store .glass{background:#0a0b0cf2;border:1px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html.store .hairline{background:var(--line);height:1px}
+html.store .bg-blood{color:#0a0b0c}
+
+/* Surfaces kept for older markup: now dark plates, light text */
+.wall,.paper{position:relative;background:#121316;color:var(--color-bone)}
+.frame{border:1px solid #d9dde1;padding:8px}
+.line{border-color:var(--line)}
+.orn{pointer-events:none;user-select:none}
+.no-scrollbar{scrollbar-width:none}.no-scrollbar::-webkit-scrollbar{display:none}
+
+/* Signature motion: chrome rises out of the dark */
+@keyframes rise{from{transform:translateY(18px)}to{transform:none}}
+.rise{animation:rise .9s cubic-bezier(.16,1,.3,1) both}
+.rise-1{animation-delay:.12s}.rise-2{animation-delay:.24s}.rise-3{animation-delay:.36s}
+@keyframes sheen{0%{background-position:0 -120%}100%{background-position:0 220%}}
+.chrome-sheen{background:var(--chrome-grad);background-size:100% 220%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 6s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){.rise,.chrome-sheen{animation:none}}
 .btn-ghost{color:var(--color-bone);letter-spacing:.06em;text-transform:uppercase;background:#08090b80;border:1px solid oklch(70% .01 250/.25);font-weight:500;transition:border-color .25s,background .25s}
 .btn-ghost:hover{background:#101214b3;border-color:#c9ced48c}
 .eyebrow{font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.28em;color:var(--color-fog);font-size:11px}
@@ -63,3 +144,50 @@ to{transform:translate(-50%)}}
 .img-skeleton{background:linear-gradient(100deg,#1d2022 20%,#303337,#1d2022 60%) 0 0/220% 100%;animation:1.5s linear infinite img-shimmer}
 @keyframes img-shimmer{0%{background-position:180% 0}
 to{background-position:-80% 0}}
+
+/* ---- Admin motion polish ---- */
+.admin-aurora{position:absolute;border-radius:999px;filter:blur(90px);opacity:.5;will-change:transform}
+.admin-aurora-a{width:620px;height:620px;top:-260px;left:10%;background:radial-gradient(circle,#3b4352,#0000 65%);animation:admin-drift-a 22s ease-in-out infinite}
+.admin-aurora-b{width:520px;height:520px;bottom:-240px;right:-120px;background:radial-gradient(circle,#2a3a33,#0000 65%);animation:admin-drift-b 28s ease-in-out infinite}
+@keyframes admin-drift-a{0%,to{transform:translate(0,0)scale(1)}50%{transform:translate(18%,12%)scale(1.15)}}
+@keyframes admin-drift-b{0%,to{transform:translate(0,0)scale(1)}50%{transform:translate(-14%,-10%)scale(1.1)}}
+.admin-card{transition:border-color .35s,box-shadow .35s}
+.admin-card:hover{border-color:#30343b;box-shadow:0 24px 60px -32px #000,inset 0 1px 0 #ffffff0a}
+.admin-shine{position:relative;overflow:hidden;isolation:isolate}
+.admin-shine:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,#0000 35%,#ffffff8c 50%,#0000 65%) 0 0/250% 100%;background-position:150% 0;transition:background-position .7s cubic-bezier(.22,1,.36,1)}
+.admin-shine:hover:after{background-position:-50% 0}
+.admin-pulse{position:relative;isolation:isolate}
+.admin-pulse:after{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:.5;animation:admin-ping 2s cubic-bezier(0,0,.2,1) infinite;z-index:-1}
+@keyframes admin-ping{75%,to{transform:scale(2.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){.admin-aurora,.admin-pulse:after,.sheen{animation:none}}
+
+
+/* Hero drift + scroll cue */
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-14px) rotate(2deg)}}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media (prefers-reduced-motion:reduce){[class*="animate-[float"],[class*="animate-[drip"]{animation:none!important}}
+
+/* Skeletons: slow silver shimmer */
+.skeleton{background:linear-gradient(100deg,#121316 30%,#1d1f23 50%,#121316 70%) 0 0/250% 100%;animation:skel 1.6s ease-in-out infinite}
+@keyframes skel{0%{background-position:120% 0}100%{background-position:-120% 0}}
+/* Promise cards: a silver edge sweeps across on hover */
+.why-sheen{background:linear-gradient(115deg,#0000 35%,#ffffff14 50%,#0000 65%) 0 0/250% 100%;background-position:130% 0;transition:background-position .9s cubic-bezier(.16,1,.3,1)}
+.why-card:hover .why-sheen{background-position:-30% 0}
+@media (prefers-reduced-motion:reduce){.skeleton{animation:none}}
+
+/* Search palette (cmdk) */
+.search-group [cmdk-group-heading]{padding:.75rem .75rem .4rem;font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:var(--color-fog)}
+.search-item{display:flex;align-items:center;gap:.9rem;padding:.6rem .75rem;cursor:pointer;border:1px solid transparent;transition:background-color .15s,border-color .15s}
+.search-item[data-selected=true]{background:#ffffff0d;border-color:var(--line)}
+
+/* Radix accordion open/close */
+.accordion-content[data-state=open]{animation:acc-down .35s cubic-bezier(.16,1,.3,1)}
+.accordion-content[data-state=closed]{animation:acc-up .25s ease-in}
+@keyframes acc-down{from{height:0;opacity:0}to{height:var(--radix-accordion-content-height);opacity:1}}
+@keyframes acc-up{from{height:var(--radix-accordion-content-height);opacity:1}to{height:0;opacity:0}}
+
+/* Radix tooltip entrance */
+.tip[data-state=delayed-open]{animation:tip-in .2s cubic-bezier(.16,1,.3,1)}
+@keyframes tip-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+html.sfy-seen [data-intro-loader]{display:none}
+

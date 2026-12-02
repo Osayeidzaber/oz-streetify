@@ -1,82 +1,93 @@
+"use client";
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { flushSync } from "react-dom";
+import { Link, useNavigate } from "@/lib/router";
+import { ArrowUpRight } from "lucide-react";
 import { formatTaka, isSoldOut, lowestPrice, variantsOf } from "../lib/products";
-import { cn, EASE } from "../lib/utils";
+import { cn } from "../lib/utils";
 
-export default function ProductCard({ product: p, index = 0 }) {
+/**
+ * Product card. `framed` draws the thin light frame used on grids.
+ * Hover: frame brightens and lifts, photo eases in and crossfades to the second shot,
+ * a "View piece" bar slides up. Sold out: greyed and dimmed, label in the middle.
+ */
+export default function ProductCard({ product: p, index = 0, framed = false, className }) {
   const variants = variantsOf(p);
   const [active, setActive] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const v = variants[active] ?? variants[0];
-  const img = v.images[0] ?? p.images[0];
-  const hoverImg = v.images[1];
+  const img = v?.images[0] ?? p.images[0];
+  const hoverImg = v?.images[1];
   const soldOut = isSoldOut(p);
-  const price = (typeof v.price === "number" && v.price > 0 ? v.price : null) ?? lowestPrice(p);
-  const href = `/product/${p.slug}${v.id !== "default" ? `?color=${encodeURIComponent(v.id)}` : ""}`;
+  const price = (typeof v?.price === "number" && v.price > 0 ? v.price : null) ?? lowestPrice(p);
+  const href = `/product/${p.slug}${v && v.id !== "default" ? `?color=${encodeURIComponent(v.id)}` : ""}`;
+  const kicker = [p.category, v && v.name !== "Default" ? v.name : null].filter(Boolean).join(" · ");
+
+  // the tapped photo grows into the product page's main photo (View Transitions)
+  const [opening, setOpening] = useState(false);
+  const navigate = useNavigate();
+  const open = (e) => {
+    if (!document.startViewTransition || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    flushSync(() => setOpening(true));
+    document.startViewTransition(() => flushSync(() => { setOpening(false); navigate(href); }));
+  };
 
   return (
-    <motion.div initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.8, delay: Math.min(index, 6) * 0.05, ease: EASE }}>
-      <Link to={href} className="group block card-lift relative overflow-hidden bg-ink-2 border border-white/5">
-        <div className="relative aspect-[4/5] overflow-hidden bg-ink">
-          {!loaded && <div className="img-skeleton absolute inset-0" />}
-          {img && (
-            <img key={img} src={img} alt={p.name} loading={index < 2 ? "eager" : "lazy"} decoding="async"
-              onLoad={() => setLoaded(true)} onError={() => setLoaded(true)}
-              className={cn("absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.06]",
-                soldOut && "grayscale-[0.55] opacity-70")} />
-          )}
-          {hoverImg && (
-            <img src={hoverImg} alt="" loading="lazy" decoding="async"
-              className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-          )}
-          {soldOut ? (
-            <>
-              <div className="absolute inset-0 bg-ink/35" />
-              <div className="absolute inset-0 grid place-items-center">
-                <span className="eyebrow text-[10px] md:text-[11px] px-4 py-2 bg-ink/85 border border-chrome/50 text-bone tracking-[0.3em] backdrop-blur-sm">Sold out</span>
+    <div className={cn(soldOut && "opacity-60 hover:opacity-90 transition-opacity", className)}>
+      <Link to={href} onClick={open} className="group block">
+        <div className={cn("transition-[border-color,transform,box-shadow] duration-500 ease-[cubic-bezier(.16,1,.3,1)]",
+          framed ? "frame" : "border line",
+          !soldOut && "group-hover:-translate-y-1 group-hover:border-white group-hover:shadow-[0_24px_50px_-28px_#000,0_0_24px_-12px_#ffffff40]")}>
+          <div className="relative aspect-[4/5] overflow-hidden bg-ink-2" style={opening ? { viewTransitionName: "product-photo" } : undefined}>
+            {!loaded && <div className="skeleton absolute inset-0" />}
+            {img && (
+              <img key={img} src={img} alt={p.name} loading={index < 4 ? "eager" : "lazy"} decoding="async"
+                onLoad={() => setLoaded(true)} onError={() => setLoaded(true)}
+                className={cn("absolute inset-0 w-full h-full object-cover transition-[transform,opacity,filter] duration-[900ms] ease-[cubic-bezier(.16,1,.3,1)]",
+                  loaded ? "opacity-100 blur-0" : "opacity-0 blur-md",
+                  soldOut ? "grayscale" : "group-hover:scale-[1.06]",
+                  hoverImg && !soldOut && "group-hover:opacity-0")} />
+            )}
+            {hoverImg && !soldOut && (
+              <img src={hoverImg} alt="" loading="lazy" decoding="async"
+                className="absolute inset-0 w-full h-full object-cover opacity-0 scale-[1.06] group-hover:opacity-100 group-hover:scale-100 transition-[opacity,transform] duration-[900ms] ease-[cubic-bezier(.16,1,.3,1)]" />
+            )}
+            {soldOut ? (
+              <div className="absolute inset-0 grid place-items-center bg-[#050506]/45">
+                <span className="px-4 py-1.5 border border-white/40 text-[10px] uppercase tracking-[.26em] text-bone bg-[#050506]/70">Sold out</span>
               </div>
-            </>
-          ) : p.badge ? (
-            <div className="absolute top-3 right-3 eyebrow px-2.5 py-1 bg-[oklch(0.42_0.16_25/0.85)] border border-white/10">{p.badge.replace("-", " ")}</div>
-          ) : null}
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-ink to-transparent pointer-events-none" />
-        </div>
-        <div className="px-4 py-4 md:px-5 md:py-5 flex flex-col gap-2">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="eyebrow text-fog/70 mb-1.5 truncate">{p.category} · {v.name}</p>
-              <h3 className="font-display text-lg tracking-wide leading-tight">{p.name}</h3>
-            </div>
-            <span className="chrome-text font-mono text-[11px] tracking-[0.16em] whitespace-nowrap pt-2 tabular-nums">
-              {price !== null ? formatTaka(price) : "PRICE SOON"}
-              {p.compareAt > (price ?? 0) && <span className="block text-fog/50 line-through text-[10px]">{formatTaka(p.compareAt)}</span>}
-            </span>
-          </div>
-          {variants.length > 1 && (
-            <div className="mt-2 flex items-center gap-2">
-              {variants.map((x, i) => (
-                <button key={x.id} type="button" aria-label={`Preview ${x.name}`}
-                  onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)}
-                  onClick={(e) => { e.preventDefault(); setActive(i); }}
-                  className={cn("relative h-5 w-5 rounded-full border transition",
-                    i === active ? "border-chrome ring-2 ring-chrome/40 ring-offset-2 ring-offset-ink-2" : "border-white/25 hover:border-white/60")}
-                  style={x.swatchImage ? { backgroundImage: `url(${x.swatchImage})`, backgroundSize: "cover", backgroundPosition: "center" } : { backgroundColor: x.hex }} />
-              ))}
-            </div>
-          )}
-          <div className="flex items-center gap-3 mt-1">
-            <span className="eyebrow text-fog/60">{p.gsm}</span>
-            {p.print && (
+            ) : (
               <>
-                <span className="w-1 h-1 rounded-full bg-fog/40" />
-                <span className="eyebrow text-fog/60">{p.print}</span>
+                {p.badge && <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[image:var(--silver)] text-ink text-[9px] font-semibold uppercase tracking-[.2em]">{p.badge.replace("-", " ")}</span>}
+                <span className="absolute inset-x-0 bottom-0 flex items-center justify-between px-4 py-3 bg-[#050506]/80 backdrop-blur-sm text-[10px] uppercase tracking-[.24em] translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)]">
+                  View piece <ArrowUpRight className="w-3.5 h-3.5" aria-hidden />
+                </span>
               </>
             )}
           </div>
         </div>
+        {kicker && <p className="eyebrow !text-[9px] mt-4 truncate">{kicker}</p>}
+        <h3 className="font-display text-base md:text-[17px] leading-snug mt-2 line-clamp-2">{p.name}</h3>
+        <p className="mt-2 flex items-baseline justify-between gap-3 text-sm tabular-nums">
+          <span className={soldOut ? "text-fog line-through decoration-white/30" : ""}>
+            {price !== null ? formatTaka(price) : "Price soon"}
+            {!soldOut && p.compareAt > (price ?? 0) && <span className="ml-2 text-fog line-through">{formatTaka(p.compareAt)}</span>}
+          </span>
+          {p.gsm && /\d/.test(p.gsm) && <span className="text-fog text-xs">{String(p.gsm).replace(/gsm/i, "").trim()} GSM</span>}
+        </p>
       </Link>
-    </motion.div>
+      {variants.length > 1 && (
+        <div className="mt-3 flex items-center gap-3">
+          {variants.map((x, i) => (
+            <button key={x.id} type="button" aria-label={`Preview ${x.name}`} aria-pressed={i === active}
+              onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} onClick={() => setActive(i)}
+              className={cn("relative h-5 w-5 rounded-full border transition before:absolute before:-inset-2.5 before:content-['']",
+                i === active ? "border-bone ring-1 ring-bone ring-offset-2 ring-offset-ink" : "border-white/25 hover:border-white/60")}
+              style={x.swatchImage ? { backgroundImage: `url(${x.swatchImage})`, backgroundSize: "cover", backgroundPosition: "center" } : { backgroundColor: x.hex }} />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

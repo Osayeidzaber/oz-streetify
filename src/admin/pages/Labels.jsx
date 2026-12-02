@@ -1,9 +1,10 @@
+"use client";
 // Printable parcel labels with QR codes: /adminsawab/labels?ids=uuid,uuid
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router";
 import QRCode from "qrcode";
 import { ArrowLeft, Printer } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router";
 import { BASE } from "../AdminApp";
 import { supabase } from "../../lib/supabase";
 import { useSettings } from "../../lib/site";

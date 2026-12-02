@@ -1,0 +1,23 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "src/index.css"
+        ],
+        "createdAt": "2026-12-01T17:14:33.905Z",
+        "reason": "Admin-only chrome-text; storefront overrides it to solid under html.store; user excluded admin from the redesign"
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-02T00:20:55.764Z",
+        "reason": "Existing brand type stack carried over unchanged from the pre-migration index.html and src/index.css @theme; migration must not change the design"
+      }
+    ]
+  }
+}

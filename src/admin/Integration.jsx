@@ -1,3 +1,4 @@
+"use client";
 // Card for editing provider credentials stored in Supabase (via the
 // integrations function). Saved secrets are never sent back to the browser —
 // only "set ••••1234" hints.

@@ -1,0 +1,27 @@
+{
+  "scope": "storefront (html.store)",
+  "colors": {
+    "ink": "#0b0b0a",
+    "ink-2": "#171715",
+    "bone": "#ecebe6",
+    "fog": "#acaba5",
+    "wall": "#8e8e8a",
+    "paper": "#d9d8d2",
+    "blood": "#d3262b",
+    "maroon": "#5b1a1e"
+  },
+  "colorStrategy": "committed",
+  "fonts": {
+    "display": { "family": "Archivo", "style": "italic", "weight": 900, "stretch": "68%", "transform": "uppercase" },
+    "body": { "family": "Archivo", "weight": "400-600" },
+    "bangla": { "family": "Hind Siliguri", "weight": 700 },
+    "gothic": { "family": "Grenze Gotisch", "weight": "600-800" }
+  },
+  "radius": 0,
+  "shadow": { "button": "3px 3px 0 #000", "plate": "0 20px 40px -24px rgba(0,0,0,.8)" },
+  "motion": {
+    "ease": "cubic-bezier(.16,1,.3,1)",
+    "signature": "photocopier scan 0.9s",
+    "viewTransition": "product-photo 0.42s"
+  }
+}

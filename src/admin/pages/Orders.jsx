@@ -1,5 +1,6 @@
+"use client";
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "@/lib/router";
 import { AlertCircle, ArrowLeft, Download, Printer, RefreshCw, Search, ShoppingCart, Truck } from "lucide-react";
 import QRCode from "qrcode";
 import { toast } from "sonner";

@@ -1,3 +1,4 @@
+"use client";
 // Settings → Notifications: Resend setup (key, domains, sender) and the
 // live branded email preview with "send test".
 import { useEffect, useMemo, useState } from "react";

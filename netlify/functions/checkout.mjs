@@ -1,5 +1,5 @@
 // POST /api/checkout — validates and places an order.
-import { addEvent, db, fail, getSettings, json, normalizePhone, readJson, siteUrl } from "../lib/core.mjs";
+import { addEvent, db, fail, getSettings, json, normalizePhone, perIp, readJson, siteUrl } from "../lib/core.mjs";
 import { CartError, priceCart } from "../lib/cart.mjs";
 import { bkashConfigured, createPayment } from "../lib/bkash.mjs";
 import { enabledPlans } from "../../shared/pricing.js";
@@ -123,4 +123,4 @@ export default async (req) => {
   return json({ number: order.number, url: orderUrl });
 };
 
-export const config = { path: "/api/checkout" };
+export const config = { path: "/api/checkout", rateLimit: perIp(8, 60) };

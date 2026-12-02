@@ -1,7 +1,8 @@
+"use client";
 // Real staff accounts (Supabase Auth): email + password, forgot/reset
 // password, invite acceptance, and optional two-factor (authenticator app).
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router";
 import { ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "../lib/supabase";

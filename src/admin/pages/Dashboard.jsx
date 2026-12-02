@@ -1,5 +1,6 @@
+"use client";
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router";
 import { ChevronRight, Clock, Package, Plus, Truck } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { BASE, useStaff } from "../AdminApp";

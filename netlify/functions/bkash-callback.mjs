@@ -1,7 +1,7 @@
 // GET /api/bkash-callback?paymentID=...&status=success|failure|cancel
 // bKash sends the customer here after paying. We execute the payment
 // server-side, record it and send the customer to their order page.
-import { addEvent, db, paymentStatusFor } from "../lib/core.mjs";
+import { addEvent, db, paymentStatusFor, perIp } from "../lib/core.mjs";
 import { executePayment, queryPayment } from "../lib/bkash.mjs";
 import { notify } from "../lib/notify.mjs";
 
@@ -21,6 +21,7 @@ export default async (req) => {
   if (order.bkash_trx_id) return go(page("success"));
 
   if (status !== "success") {
+    if (order.payment_status !== "awaiting_payment") return go(page("failed"));
     await db().from("orders").update({ payment_status: "failed" }).eq("id", order.id);
     await db().rpc("cancel_order", { p_order: order.id, p_actor: "system", p_reason: `bKash payment ${status === "cancel" ? "cancelled by customer" : "failed"}.` });
     return go(page(status === "cancel" ? "cancelled" : "failed"));
@@ -43,12 +44,15 @@ export default async (req) => {
     return go(page("failed"));
   }
 
+  // Claim the transaction atomically: two concurrent callbacks (double
+  // redirect, refresh) must not both add the amount.
   const paid = order.paid_amount + amount;
-  await db().from("orders").update({
+  const { data: claimed } = await db().from("orders").update({
     bkash_trx_id: result.trxID,
     paid_amount: paid,
     payment_status: paymentStatusFor(paid, order.total),
-  }).eq("id", order.id);
+  }).eq("id", order.id).is("bkash_trx_id", null).select("id");
+  if (!claimed?.length) return go(page("success"));
   await addEvent(order.id, "payment", `bKash payment received: ৳${amount} · TrxID ${result.trxID}.`, "bkash");
   if (amount !== order.upfront_amount) {
     await addEvent(order.id, "payment", `Warning: expected ৳${order.upfront_amount} but bKash reported ৳${amount}.`, "system");
@@ -57,4 +61,4 @@ export default async (req) => {
   return go(page("success"));
 };
 
-export const config = { path: "/api/bkash-callback" };
+export const config = { path: "/api/bkash-callback", rateLimit: perIp(30, 60) };

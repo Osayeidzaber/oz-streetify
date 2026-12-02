@@ -1,5 +1,5 @@
 // POST /api/cart-quote — live totals + discount check for the checkout page.
-import { fail, getSettings, json, normalizePhone, readJson } from "../lib/core.mjs";
+import { fail, getSettings, json, normalizePhone, perIp, readJson } from "../lib/core.mjs";
 import { CartError, priceCart } from "../lib/cart.mjs";
 
 export default async (req) => {
@@ -23,4 +23,4 @@ export default async (req) => {
   }
 };
 
-export const config = { path: "/api/cart-quote" };
+export const config = { path: "/api/cart-quote", rateLimit: perIp(60, 60) };

@@ -1,3 +1,4 @@
+"use client";
 import { useCallback, useEffect, useState } from "react";
 import { Percent, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";

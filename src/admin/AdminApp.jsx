@@ -1,7 +1,9 @@
+"use client";
 import { createContext, useContext, useEffect, useState } from "react";
-import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from "@/lib/router";
 import { BarChart3, ExternalLink, House, LayoutGrid, LogOut, Menu, Search, Settings, ShieldCheck, ShoppingBag, Shirt, Tag, Users, X } from "lucide-react";
 import { toast } from "sonner";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { supabase } from "../lib/supabase";
 import { cn } from "../lib/utils";
 import { Button, Spinner } from "./ui";
@@ -54,8 +56,8 @@ function SideNav({ staff, onNavigate }) {
     supabase.auth.mfa.listFactors().then(({ data }) => setMfa((data?.totp ?? []).some((f) => f.status === "verified")));
   }, []);
   const item = ({ isActive }) => cn(
-    "flex items-center gap-3 h-[38px] px-2.5 rounded-[9px] text-sm transition",
-    isActive ? "bg-[#1E2126] text-white font-semibold shadow-[inset_0_0_0_1px_#2A2E35]" : "text-[#B4BAC3] font-medium hover:text-white hover:bg-white/[0.03]",
+    "group relative flex items-center gap-3 h-[38px] px-2.5 rounded-[9px] text-sm transition-colors",
+    isActive ? "text-white font-semibold bg-[#1E2126]/0" : "text-[#B4BAC3] font-medium hover:text-white hover:bg-white/[0.03]",
   );
   const search = (e) => {
     e.preventDefault();
@@ -67,7 +69,7 @@ function SideNav({ staff, onNavigate }) {
   return (
     <div className="flex flex-col gap-1.5 h-full px-3.5 py-[18px]">
       <div className="flex items-center gap-2.5 px-2.5 pb-[18px]">
-        <div className="w-[34px] h-[34px] rounded-[10px] bg-gradient-to-br from-[#F5F7FA] to-[#8E949C] grid place-items-center text-[#0A0B0D] font-['Space_Grotesk',sans-serif] font-bold">S</div>
+        <div className="relative overflow-hidden w-[34px] h-[34px] rounded-[10px] bg-gradient-to-br from-[#F5F7FA] to-[#8E949C] grid place-items-center text-[#0A0B0D] font-['Space_Grotesk',sans-serif] font-bold"><span className="sheen absolute inset-0" aria-hidden /><span className="relative">S</span></div>
         <div><p className="font-['Space_Grotesk',sans-serif] font-semibold text-[15px] text-white">Streetify</p><p className="text-[11px] text-[#9AA0AA]">Store admin</p></div>
       </div>
       <form onSubmit={search} className="flex items-center gap-2 h-9 px-2.5 mx-0.5 mb-2.5 rounded-[9px] bg-[#16181C] border border-[#24272D] text-[#9AA0AA]">
@@ -75,17 +77,22 @@ function SideNav({ staff, onNavigate }) {
         <input value={q} onChange={(e) => setQ(e.target.value)} type="search" aria-label="Search orders" placeholder="Search orders…" className="flex-1 min-w-0 bg-transparent outline-none text-[13px] text-[#ECEEF1] placeholder:text-[#6E747E]" />
       </form>
       <nav className="flex flex-col gap-0.5">
-        {NAV.filter((n) => !n.admin || isAdmin).map((n) => (
-          <NavLink key={n.label} to={`${BASE}/${n.to}`.replace(/\/$/, "")} end={n.end} className={item} onClick={onNavigate}>
-            <n.icon className="w-[17px] h-[17px]" strokeWidth={2} />
-            <span className="flex-1">{n.label}</span>
-            {n.to === "orders" && openCount > 0 && <span className="min-w-5 h-5 px-1.5 rounded-full bg-[#F2F4F7] text-[#0A0B0D] text-[11px] font-bold grid place-items-center">{openCount}</span>}
+        {NAV.filter((n) => !n.admin || isAdmin).map((n, i) => (
+          <motion.div key={n.label} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.04 * i, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
+          <NavLink to={`${BASE}/${n.to}`.replace(/\/$/, "")} end={n.end} className={item} onClick={onNavigate}>
+            {({ isActive }) => (<>
+            {isActive && <motion.span layoutId={onNavigate ? "nav-pill-m" : "nav-pill"} transition={{ type: "spring", stiffness: 500, damping: 40 }} className="absolute inset-0 rounded-[9px] bg-[#1E2126] shadow-[inset_0_0_0_1px_#2A2E35]"><span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-gradient-to-b from-white to-[#8E949C]" /></motion.span>}
+            <n.icon className="relative w-[17px] h-[17px] transition-transform duration-300 group-hover:scale-110" strokeWidth={2} />
+            <span className="relative flex-1">{n.label}</span>
+            {n.to === "orders" && openCount > 0 && <span className="relative min-w-5 h-5 px-1.5 rounded-full bg-[#F2F4F7] text-[#0A0B0D] text-[11px] font-bold grid place-items-center">{openCount}</span>}
+            </>)}
           </NavLink>
+          </motion.div>
         ))}
       </nav>
       <p className="mt-3.5 px-2.5 text-[11px] tracking-[0.12em] uppercase text-[#6E747E]">Sales channel</p>
       <a href="/" target="_blank" rel="noreferrer" className="flex items-center gap-3 h-[38px] px-2.5 rounded-[9px] text-sm text-[#C9CED6] hover:text-white">
-        <span className="w-2 h-2 mx-[5px] rounded-full bg-[#4ADE80] shadow-[0_0_0_3px_#13261C]" aria-hidden />
+        <span className="admin-pulse w-2 h-2 mx-[5px] rounded-full bg-[#4ADE80] text-[#4ADE80]" aria-hidden />
         Online store
         <ExternalLink className="w-3.5 h-3.5 ml-auto" />
       </a>
@@ -116,29 +123,42 @@ function Shell({ staff, children }) {
   const loc = useLocation();
   useEffect(() => setOpen(false), [loc.pathname]);
   return (
-    <div className="min-h-[100svh] bg-[#0A0B0D] text-[#ECEEF1] font-sans flex">
-      <aside className="hidden md:block w-[248px] shrink-0 bg-[#0F1013] border-r border-[#1E2126] h-[100svh] sticky top-0 overflow-y-auto">
+    <MotionConfig reducedMotion="user">
+    <div className="relative min-h-[100svh] bg-[#0A0B0D] text-[#ECEEF1] font-sans flex">
+      <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <div className="admin-aurora admin-aurora-a" /><div className="admin-aurora admin-aurora-b" />
+      </div>
+      <aside className="relative z-10 hidden md:block w-[248px] shrink-0 bg-[#0F1013] border-r border-[#1E2126] h-[100svh] sticky top-0 overflow-y-auto">
         <SideNav staff={staff} />
       </aside>
+      <AnimatePresence>
       {open && (
-        <div className="md:hidden fixed inset-0 z-50">
-          <div className="absolute inset-0 bg-black/70" onClick={() => setOpen(false)} />
-          <aside className="absolute left-0 top-0 bottom-0 w-[264px] bg-[#0F1013] border-r border-[#1E2126] overflow-y-auto">
+        <motion.div key="drawer" className="md:hidden fixed inset-0 z-50" exit={{ opacity: 1 }}>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setOpen(false)} />
+          <motion.aside initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "spring", stiffness: 380, damping: 38 }} className="absolute left-0 top-0 bottom-0 w-[264px] bg-[#0F1013] border-r border-[#1E2126] overflow-y-auto">
             <button onClick={() => setOpen(false)} className="absolute right-3 top-4 p-1 text-[#9AA0AA]" aria-label="Close menu"><X className="w-5 h-5" /></button>
             <SideNav staff={staff} onNavigate={() => setOpen(false)} />
-          </aside>
-        </div>
+          </motion.aside>
+        </motion.div>
       )}
-      <div className="flex-1 min-w-0">
-        <header className="md:hidden h-14 border-b border-[#1E2126] bg-[#0F1013] flex items-center gap-3 px-4 sticky top-0 z-40">
+      </AnimatePresence>
+      <div className="relative z-10 flex-1 min-w-0">
+        <header className="md:hidden h-14 border-b border-[#1E2126] bg-[#0F1013]/85 backdrop-blur-md flex items-center gap-3 px-4 sticky top-0 z-40">
           <button className="p-1.5 text-[#9AA0AA]" onClick={() => setOpen(true)} aria-label="Menu"><Menu className="w-5 h-5" /></button>
           <span className="font-['Space_Grotesk',sans-serif] font-semibold">Streetify</span>
         </header>
         <main className="px-4 md:px-9 py-6 md:py-7 pb-16">
-          <div className="max-w-[1320px] mx-auto">{children}</div>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div key={loc.pathname.split("/").slice(0, 3).join("/")} className="max-w-[1320px] mx-auto"
+              initial={{ opacity: 0, y: 10, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: -6, filter: "blur(2px)" }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>
+              {children}
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
     </div>
+    </MotionConfig>
   );
 }
 

@@ -90,6 +90,14 @@ export async function loadCatalog(force = false) {
   if (cache && !force) return cache;
   if (inflight && !force) return inflight;
   inflight = (async () => {
+    // Local development only: VITE_DEMO_CATALOG=1 in .env.local shows the real catalogue
+    // (from scripts/build-demo-catalog.py) instead of the dev database's test products.
+    if (process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_DEMO_CATALOG === "1") {
+      const demo = (await import("../dev/demo-catalog.json")).default;
+      cache = demo;
+      listeners.forEach((fn) => fn(demo));
+      return demo;
+    }
     const [{ data: collections, error: e1 }, { data: products, error: e2 }] = await Promise.all([
       supabase.from("collections").select("*").eq("published", true).order("sort_order"),
       supabase.from("products")

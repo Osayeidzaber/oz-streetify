@@ -1,5 +1,7 @@
+"use client";
 // Small UI kit for the admin (Shopify-style cards, fields, badges, modals).
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import { Loader2, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import { uploadMedia } from "../lib/supabase";
@@ -12,26 +14,30 @@ export const slugify = (s) => String(s).toLowerCase().trim().replace(/[^a-z0-9]+
 export const inputCls =
   "w-full bg-[#0F1013] border border-[#2A2D33] rounded-[10px] px-3 py-[10px] text-sm text-[#ECEEF1] placeholder:text-[#6E747E] outline-none focus:border-[#5A606B] focus:ring-2 focus:ring-white/5 transition";
 
+const EASE = [0.22, 1, 0.36, 1];
+export const fadeUp = { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.45, ease: EASE } };
+
 export function Spinner({ className }) {
   return <Loader2 className={cn("w-5 h-5 animate-spin text-[#C9CED6]", className)} />;
 }
 
 export function PageHeader({ title, subtitle, back, actions }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+    <motion.div {...fadeUp} className="flex flex-wrap items-center justify-between gap-4 mb-6">
       <div className="min-w-0">
         {back}
         <h1 className="font-['Space_Grotesk',sans-serif] text-[28px] leading-tight font-semibold text-white tracking-[-0.02em] truncate">{title}</h1>
         {subtitle && <p className="text-[13px] text-[#9AA0AA] mt-1">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
-    </div>
+    </motion.div>
   );
 }
 
 export function Card({ title, actions, children, className, pad = true }) {
   return (
-    <section className={cn("rounded-2xl border border-[#24272D] bg-[#131518]", className)}>
+    <motion.section {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.06 }}
+      className={cn("admin-card rounded-2xl border border-[#24272D] bg-[#131518]", className)}>
       {(title || actions) && (
         <div className="flex items-center justify-between gap-3 px-[22px] pt-[18px] pb-3">
           {title && <h2 className="text-[15px] font-semibold text-[#ECEEF1]">{title}</h2>}
@@ -39,7 +45,7 @@ export function Card({ title, actions, children, className, pad = true }) {
         </div>
       )}
       <div className={cn(pad && "px-[22px] pb-5", !title && !actions && pad && "pt-5")}>{children}</div>
-    </section>
+    </motion.section>
   );
 }
 
@@ -54,7 +60,7 @@ export function Button({ variant = "secondary", size = "md", className, loading,
   const s = size === "sm" ? "h-8 px-3 text-[13px]" : size === "lg" ? "h-11 px-[18px] text-sm" : "h-10 px-3.5 text-sm";
   return (
     <button {...rest} disabled={rest.disabled || loading}
-      className={cn("inline-flex items-center justify-center gap-2 rounded-[10px] whitespace-nowrap transition disabled:opacity-50 disabled:cursor-not-allowed", v, s, className)}>
+      className={cn("inline-flex items-center justify-center gap-2 rounded-[10px] whitespace-nowrap transition duration-200 active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100", variant === "primary" && "admin-shine", v, s, className)}>
       {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
       {children}
     </button>
@@ -90,8 +96,9 @@ export function Toggle({ checked, onChange, label, hint }) {
   return (
     <label className="flex items-start gap-3 cursor-pointer select-none">
       <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)}
-        className={cn("mt-0.5 relative w-[38px] h-[22px] rounded-full transition shrink-0", checked ? "bg-[#4ADE80]" : "bg-[#2E3238]")}>
-        <span className={cn("absolute top-[3px] w-4 h-4 rounded-full bg-white transition-all", checked ? "left-[19px]" : "left-[3px]")} />
+        className={cn("mt-0.5 relative w-[38px] h-[22px] rounded-full transition-colors duration-300 shrink-0", checked ? "bg-[#4ADE80] shadow-[0_0_14px_-2px_#4ADE8099]" : "bg-[#2E3238]")}>
+        <motion.span layout transition={{ type: "spring", stiffness: 600, damping: 34 }}
+          className={cn("absolute top-[3px] w-4 h-4 rounded-full bg-white shadow", checked ? "left-[19px]" : "left-[3px]")} />
       </button>
       <span>
         <span className="block text-sm text-bone">{label}</span>
@@ -112,7 +119,7 @@ export function Badge({ tone = "gray", children, className }) {
   const [fg, bg, bd] = BADGE[tone] ?? BADGE.gray;
   return (
     <span className={cn("inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full border text-xs font-semibold whitespace-nowrap", className)} style={{ color: fg, background: bg, borderColor: bd }}>
-      <span className="w-1.5 h-1.5 rounded-full" style={{ background: fg }} aria-hidden />
+      <span className={cn("w-1.5 h-1.5 rounded-full", tone === "yellow" && "admin-pulse")} style={{ background: fg, color: fg }} aria-hidden />
       {children}
     </span>
   );
@@ -122,28 +129,60 @@ export function Badge({ tone = "gray", children, className }) {
 export function StatCard({ label, value, delta, trend = "flat", hint = "vs previous" }) {
   const t = trend === "up" ? ["#4ADE80", "#13261C", "↑"] : trend === "down" ? ["#FF8A8A", "#2A1416", "↓"] : ["#C9CED6", "#1E2126", "•"];
   return (
-    <div className="min-h-[132px] rounded-2xl border border-[#24272D] bg-gradient-to-b from-[#16181C] to-[#121418] px-5 py-[18px] flex flex-col justify-between gap-3">
+    <motion.div initial={{ opacity: 0, y: 16, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.5, ease: EASE }}
+      whileHover={{ y: -3 }}
+      className="admin-card group relative overflow-hidden min-h-[132px] rounded-2xl border border-[#24272D] bg-gradient-to-b from-[#16181C] to-[#121418] px-5 py-[18px] flex flex-col justify-between gap-3">
+      <span aria-hidden className="pointer-events-none absolute -top-16 -right-16 w-40 h-40 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500" style={{ background: `radial-gradient(circle, ${t[0]}22, transparent 65%)` }} />
       <p className="text-[13px] font-medium text-[#9AA0AA]">{label}</p>
-      <p className="font-['Space_Grotesk',sans-serif] text-[30px] leading-none font-semibold tracking-[-0.02em] text-white">{value}</p>
+      <p className="font-['Space_Grotesk',sans-serif] text-[30px] leading-none font-semibold tracking-[-0.02em] text-white"><CountUp value={value} /></p>
       <div className="flex items-center gap-2">
         {delta != null && <span className="text-xs font-semibold px-2 py-[3px] rounded-full" style={{ color: t[0], background: t[1] }}>{t[2]} {delta}</span>}
         <span className="text-xs text-[#6E747E]">{hint}</span>
         <svg width="72" height="22" viewBox="0 0 72 22" fill="none" aria-hidden className="ml-auto">
-          <path d="M1 17 L11 14 L21 16 L31 9 L41 12 L51 6 L61 8 L71 2" stroke={t[0]} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <motion.path d="M1 17 L11 14 L21 16 L31 9 L41 12 L51 6 L61 8 L71 2" stroke={t[0]} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+            initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ duration: 1.1, delay: 0.25, ease: EASE }} />
         </svg>
       </div>
-    </div>
+    </motion.div>
   );
+}
+
+/** Counts the number inside a formatted string ("৳12,400", "38") up from 0. */
+export function CountUp({ value, duration = 900 }) {
+  const str = String(value ?? "");
+  const m = str.match(/-?[\d,]*\d(\.\d+)?/);
+  const target = m ? Number(m[0].replace(/,/g, "")) : null;
+  const [n, setN] = useState(0);
+  const from = useRef(0);
+  useEffect(() => {
+    if (target == null || !isFinite(target)) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { setN(target); from.current = target; return; }
+    const start = performance.now(), a = from.current;
+    let raf;
+    const tick = (now) => {
+      const p = Math.min(1, (now - start) / duration), e = 1 - Math.pow(1 - p, 3);
+      setN(a + (target - a) * e);
+      if (p < 1) raf = requestAnimationFrame(tick); else from.current = target;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, duration]);
+  if (target == null || !isFinite(target)) return str;
+  const dec = m[1] ? m[1].length - 1 : 0;
+  const shown = n.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  return str.replace(m[0], shown);
 }
 
 /** Segmented control (Today / 14 days / 30 days, Active / Draft …). */
 export function Segmented({ value, onChange, options, className }) {
+  const id = useId();
   return (
     <div className={cn("inline-flex bg-[#0F1013] border border-[#24272D] rounded-[10px] p-[3px]", className)}>
       {options.map(([v, label]) => (
         <button key={v} type="button" onClick={() => onChange(v)}
-          className={cn("h-8 px-3.5 rounded-lg text-[13px] transition flex-1 whitespace-nowrap", value === v ? "bg-[#2A2D33] text-white font-semibold" : "text-[#9AA0AA] hover:text-white")}>
-          {label}
+          className={cn("relative h-8 px-3.5 rounded-lg text-[13px] transition-colors flex-1 whitespace-nowrap", value === v ? "text-white font-semibold" : "text-[#9AA0AA] hover:text-white")}>
+          {value === v && <motion.span layoutId={`seg-${id}`} transition={{ type: "spring", stiffness: 500, damping: 38 }} className="absolute inset-0 rounded-lg bg-[#2A2D33] shadow-[inset_0_1px_0_#ffffff14]" />}
+          <span className="relative">{label}</span>
         </button>
       ))}
     </div>
@@ -169,27 +208,28 @@ export function Modal({ title, onClose, children, footer, wide }) {
   }, [onClose]);
   return (
     <div className="fixed inset-0 z-[95] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
-      <div className={cn("relative w-full max-h-[90vh] flex flex-col rounded-2xl border border-[#24272D] bg-[#131518] shadow-2xl", wide ? "max-w-2xl" : "max-w-md")} data-lenis-prevent>
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }} className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
+      <motion.div initial={{ opacity: 0, y: 18, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 32 }}
+        className={cn("relative w-full max-h-[90vh] flex flex-col rounded-2xl border border-[#24272D] bg-[#131518] shadow-[0_40px_120px_-30px_#000]", wide ? "max-w-2xl" : "max-w-md")} data-lenis-prevent>
         <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
           <h3 className="text-sm font-semibold text-bone">{title}</h3>
           <button onClick={onClose} className="p-1 text-fog hover:text-bone"><X className="w-4 h-4" /></button>
         </div>
         <div className="p-5 overflow-y-auto space-y-4">{children}</div>
         {footer && <div className="px-5 py-4 border-t border-white/10 flex justify-end gap-2">{footer}</div>}
-      </div>
+      </motion.div>
     </div>
   );
 }
 
 export function Empty({ icon: Icon, title, body, action }) {
   return (
-    <div className="py-16 text-center">
-      {Icon && <Icon className="w-8 h-8 text-fog/40 mx-auto mb-4" strokeWidth={1.4} />}
+    <motion.div {...fadeUp} className="py-16 text-center">
+      {Icon && <motion.div animate={{ y: [0, -5, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}><Icon className="w-8 h-8 text-fog/40 mx-auto mb-4" strokeWidth={1.4} /></motion.div>}
       <p className="text-bone font-medium">{title}</p>
       {body && <p className="text-sm text-fog/60 mt-1 max-w-sm mx-auto">{body}</p>}
       {action && <div className="mt-5">{action}</div>}
-    </div>
+    </motion.div>
   );
 }
 
@@ -233,15 +273,16 @@ export function ImageDrop({ onUploaded, multiple = true, label = "Add images", f
 export function SaveBar({ dirty, saving, onSave, onDiscard }) {
   if (!dirty) return null;
   return (
-    <div className="fixed top-0 inset-x-0 z-[90] bg-[#15171B] border-b border-[#24272D]">
+    <motion.div initial={{ y: -56, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 420, damping: 34 }}
+      className="fixed top-0 inset-x-0 z-[90] bg-[#15171B]/90 backdrop-blur-md border-b border-[#24272D] shadow-[0_10px_40px_-20px_#000]">
       <div className="px-4 md:px-9 h-14 flex items-center justify-between gap-4">
-        <p className="text-sm text-[#ECEEF1] flex items-center gap-2.5"><span className="w-2 h-2 rounded-full bg-[#F5B83D]" aria-hidden />Unsaved changes</p>
+        <p className="text-sm text-[#ECEEF1] flex items-center gap-2.5"><span className="admin-pulse w-2 h-2 rounded-full bg-[#F5B83D] text-[#F5B83D]" aria-hidden />Unsaved changes</p>
         <div className="flex gap-2">
           <Button onClick={onDiscard} disabled={saving}>Discard</Button>
           <Button variant="primary" onClick={onSave} loading={saving}>Save</Button>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 

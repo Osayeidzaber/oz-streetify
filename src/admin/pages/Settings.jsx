@@ -1,5 +1,6 @@
+"use client";
 import { useCallback, useEffect, useState } from "react";
-import { NavLink, Navigate, Route, Routes } from "react-router-dom";
+import { NavLink, Navigate, Route, Routes } from "@/lib/router";
 import { Banknote, Bell, ChevronRight, CreditCard, FileText, Palette, Plus, Store, Truck, UserCog, Users } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "../../lib/supabase";
@@ -10,6 +11,7 @@ import { BASE, useStaff } from "../AdminApp";
 import { IntegrationCard, useIntegrations } from "../Integration";
 import { AccountSecurity } from "../Auth";
 import { EmailPreview, ResendSetup } from "../EmailSetup";
+import { DEFAULT_PRODUCT_NOTES } from "../../lib/site";
 import { Badge, Button, Card, Field, Input, Modal, NumberInput, PageHeader, RowsEditor, SaveBar, Select, Spinner, Textarea, Toggle, useDirty } from "../ui";
 
 const SECTIONS = [
@@ -315,8 +317,22 @@ const Storefront = () => (
             <Field label="Ends at (your time)"><Input type="datetime-local" value={toLocal(cd.ends_at)} onChange={(e) => set("countdown", { ...cd, ends_at: e.target.value ? new Date(e.target.value).toISOString() : null })} className="[color-scheme:dark]" /></Field>
           </div>
         </Card>
+        <Card title="Product page notes">
+          <p className="text-[11px] text-[#6E747E] mb-4">The three notes under every product (delivery, payment, tracking). Leave a title empty to hide that note.</p>
+          {[0, 1, 2].map((i) => {
+            const notes = v.product_notes ?? DEFAULT_PRODUCT_NOTES;
+            const n = notes[i] ?? { title: "", body: "" };
+            const put = (patch) => { const next = [...notes]; next[i] = { ...n, ...patch }; set("product_notes", next); };
+            return (
+              <div key={i} className="grid sm:grid-cols-[1fr_2fr] gap-4 mb-4">
+                <Field label={`Note ${i + 1} title`}><Input value={n.title} onChange={(e) => put({ title: e.target.value })} /></Field>
+                <Field label="Text"><Input value={n.body} onChange={(e) => put({ body: e.target.value })} /></Field>
+              </div>
+            );
+          })}
+        </Card>
         <Card title="Home page">
-          <Field label="Featured products count" hint="The newest/top-sorted active products shown under “In stock. Now.”"><NumberInput value={v.featured_count} onChange={(x) => set("featured_count", Math.max(0, Math.min(12, x ?? 4)))} className="max-w-[120px]" /></Field>
+          <Field label="Featured products count" hint="How many in-stock products show under “In stock. Now.”"><NumberInput value={v.featured_count} onChange={(x) => set("featured_count", Math.max(0, Math.min(24, x ?? 12)))} className="max-w-[120px]" /></Field>
           <p className="text-[11px] text-[#6E747E] mt-3">Category tiles come from Collections (cover image, order and “Show on home page”).</p>
         </Card>
         <Card title="T-shirt size guide (inches)">

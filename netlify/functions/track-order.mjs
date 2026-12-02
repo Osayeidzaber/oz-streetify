@@ -1,16 +1,16 @@
 // POST /api/track-order  { number, key }  or  { number, phone }
 // Public order status page data (no staff-only fields).
-import { db, fail, json, normalizePhone, readJson } from "../lib/core.mjs";
+import { db, fail, json, normalizePhone, perIp, readJson, safeEqual } from "../lib/core.mjs";
 
 export default async (req) => {
   if (req.method !== "POST") return fail("Method not allowed", 405);
   const b = await readJson(req);
-  const number = parseInt(b.number, 10);
+  const number = /^\d{1,9}$/.test(String(b.number ?? "").trim()) ? parseInt(b.number, 10) : 0;
   if (!number) return fail("Enter your order number.");
 
   const { data: o } = await db().from("orders").select("*, order_items(*)").eq("number", number).maybeSingle();
   const phone = normalizePhone(b.phone);
-  const allowed = o && ((b.key && b.key === o.access_key) || (phone && phone === o.phone));
+  const allowed = o && (safeEqual(String(b.key ?? ""), o.access_key) || (phone && safeEqual(phone, o.phone)));
   if (!allowed) return fail("We couldn't find an order with those details.", 404);
 
   const { data: st } = await db().from("store_settings").select("notifications").eq("id", 1).single();
@@ -38,4 +38,5 @@ export default async (req) => {
   });
 };
 
-export const config = { path: "/api/track-order" };
+// Order number + phone is guessable, so lookups are tightly rate limited per IP.
+export const config = { path: "/api/track-order", rateLimit: perIp(10, 60) };

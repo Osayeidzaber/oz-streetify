@@ -13,7 +13,7 @@ export async function priceCart({ items, discountCode, zoneId, plan, settings, p
   const qty = new Map();
   for (const it of items) {
     const n = Math.floor(Number(it?.qty));
-    if (!it?.variant_id || !Number.isFinite(n) || n < 1 || n > 20) throw new CartError("Invalid quantity in your bag.");
+    if (!/^[0-9a-f-]{36}$/i.test(String(it?.variant_id ?? "")) || !Number.isFinite(n) || n < 1 || n > 20) throw new CartError("Invalid quantity in your bag.");
     qty.set(it.variant_id, (qty.get(it.variant_id) ?? 0) + n);
   }
 

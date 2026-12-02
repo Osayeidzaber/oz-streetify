@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Streetify — bag drawer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&amp;family=Cormorant+Garamond:ital,wght@1,500;1,600&amp;family=Space+Grotesk:wght@400;500;600&amp;family=UnifrakturMaguntia&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#ecedef}a:hover{color:#ffffff}
+.cz{font-family:Cinzel,serif;font-weight:700;letter-spacing:.01em;line-height:1}
+.it{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;text-transform:none}
+.mono{font-family:'Space Grotesk',sans-serif;font-weight:500;text-transform:uppercase;letter-spacing:.28em;font-size:11px;color:#9aa0a6}
+.chrome{background:linear-gradient(180deg,#ffffff 0%,#e3e6e9 28%,#7d838a 50%,#f2f4f6 63%,#9fa5ab 82%,#ffffff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.goth{font-family:UnifrakturMaguntia,serif}
+.orn{pointer-events:none;opacity:.9}
+</style>
+</helmet>
+<div style="width:1440px;height:900px;background:radial-gradient(900px 600px at 20% -5%,#26292d,#0000 60%),linear-gradient(#0a0b0c,#030303);color:#ecedef;font-family:Space Grotesk,sans-serif;overflow:hidden;position:relative">
+<div style="position:absolute;inset:0;background:rgba(3,3,4,.72)"></div>
+<aside aria-label="Your bag" style="position:absolute;right:0;top:0;bottom:0;width:460px;background:#0a0b0c;border-left:1px solid rgba(220,225,230,.14);display:flex;flex-direction:column">
+<div style="padding:26px 28px;border-bottom:1px solid rgba(220,225,230,.14);display:flex;justify-content:space-between;align-items:center"><div><p class="mono" style="margin:0;font-size:9px">Your bag</p><p class="goth chrome" style="margin:4px 0 0;font-size:46px;line-height:1">2 pieces</p></div><button aria-label="Close bag" style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(220,225,230,.14);background:none;color:#ecedef">✕</button></div>
+<div style="flex:1;padding:6px 28px"><div style="display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid rgba(220,225,230,.14)"><img src="/_blob/876f2a838c0e46327567bf46b96135d1" alt="" style="width:72px;height:90px;object-fit:cover;border:1px solid rgba(220,225,230,.14)"><div><p class="cz" style="margin:0;font-size:14px;line-height:1.3">Ruby Red Cross Set</p><p class="mono" style="margin:6px 0 0;font-size:9px">Gray · M · Qty 1</p></div><span style="font-size:14px">৳2,490</span></div><div style="display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid rgba(220,225,230,.14)"><img src="/_blob/4e67573d75ab7aa97c5e9295ccada718" alt="" style="width:72px;height:90px;object-fit:cover;border:1px solid rgba(220,225,230,.14)"><div><p class="cz" style="margin:0;font-size:14px;line-height:1.3">Zip up Set</p><p class="mono" style="margin:6px 0 0;font-size:9px">Gray · M · Qty 1</p></div><span style="font-size:14px">৳2,290</span></div>
+<div style="text-align:center;margin-top:40px"><img class="orn" src="/_blob/c546299d98b9525792c3fa810d2eeda8" alt="" style="height:110px;"></div></div>
+<div style="padding:24px 28px;border-top:1px solid rgba(220,225,230,.14)"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="mono">Subtotal</span><span class="cz chrome" style="font-size:28px">৳4,780</span></div>
+<p style="margin:8px 0 0;font-size:12px;color:#9aa0a6">Delivery and discounts are worked out at checkout.</p>
+<button class="mono" style="width:100%;margin-top:18px;min-height:56px;border-radius:999px;border:0;background:linear-gradient(#f4f5f7,#aeb3b8);color:#0a0b0c;font-size:11px">Checkout</button></div></aside></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

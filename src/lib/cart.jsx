@@ -1,16 +1,23 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+"use client";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 const CartContext = createContext(null);
 const KEY = "streetify-cart-v3";
 
 // A cart line is one product variant (color × size), identified by variantId.
 export function CartProvider({ children }) {
-  const [lines, setLines] = useState(() => {
-    try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; }
-  });
+  // Empty on the server and first paint, then restored from localStorage (keeps hydration in sync).
+  const [lines, setLines] = useState([]);
   const [isOpen, setOpen] = useState(false);
+  const restored = useRef(false);
 
   useEffect(() => {
+    try { setLines(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch {}
+    restored.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (!restored.current) return;
     try { localStorage.setItem(KEY, JSON.stringify(lines)); localStorage.removeItem("streetify-cart-v2"); } catch {}
   }, [lines]);
 

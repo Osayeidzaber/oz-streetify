@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /adminsawab
+Disallow: /checkout
+Disallow: /order/
+Disallow: /track
+Disallow: /_d/
+
+Sitemap: https://streetifybd.com/sitemap.xml

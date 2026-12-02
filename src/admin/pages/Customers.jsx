@@ -1,5 +1,6 @@
+"use client";
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "@/lib/router";
 import { ArrowLeft, Download, Search, Users } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "../../lib/supabase";

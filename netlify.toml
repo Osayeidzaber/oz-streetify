@@ -1,20 +1,43 @@
 [build]
   command = "npm run build"
-  publish = "dist"
+  publish = ".next"
 
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
 [dev]
-  command = "vite"
-  targetPort = 5173
+  command = "next dev --port 3000"
+  targetPort = 3000
   port = 8888
 
-# SPA fallback lives in public/_redirects (copied into dist on build) so it
-# doesn't hijack Vite's dev files during `netlify dev`.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
 
 [[headers]]
-  for = "/assets/*"
+  for = "/_next/static/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# Baseline security headers for every response.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Strict-Transport-Security = "max-age=63072000; includeSubDomains"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+    Content-Security-Policy = "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self' https://*.bka.sh https://*.pay.bka.sh"
+    X-Frame-Options = "DENY"
+
+# Admin and order pages carry private data: never cache, never index.
+[[headers]]
+  for = "/adminsawab/*"
+  [headers.values]
+    Cache-Control = "no-store"
+    X-Robots-Tag = "noindex, nofollow"
+[[headers]]
+  for = "/order/*"
+  [headers.values]
+    Cache-Control = "no-store"
+    X-Robots-Tag = "noindex, nofollow"

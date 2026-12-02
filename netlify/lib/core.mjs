@@ -1,4 +1,16 @@
 import { createClient } from "@supabase/supabase-js";
+import { createHash, timingSafeEqual } from "node:crypto";
+
+/** Constant-time string comparison (hashes first so length doesn't leak). */
+export function safeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || !a || !b) return false;
+  const ha = createHash("sha256").update(a).digest();
+  const hb = createHash("sha256").update(b).digest();
+  return timingSafeEqual(ha, hb);
+}
+
+/** Netlify platform rate limit: N requests per IP per window (seconds). */
+export const perIp = (windowLimit, windowSize = 60) => ({ windowLimit, windowSize, aggregateBy: ["ip", "domain"] });
 
 const env = (k) => (typeof Netlify !== "undefined" ? Netlify.env.get(k) : undefined) ?? process.env[k];
 export { env };
