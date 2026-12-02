@@ -7,7 +7,7 @@
     "dev": "netlify dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --test shared/pricing.test.js"
+    "test": "node --test \"shared/**/*.test.js\""
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.3.1",
